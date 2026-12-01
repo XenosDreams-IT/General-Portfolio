@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hunter — Systems & Infrastructure Projects</title>
+<meta name="description" content="Portfolio of Hunter, Service Desk Analyst and NAIT System Administration graduate based in Edmonton, AB.">
+<style>
+  :root {
+    --bg: #0d0a14;
+    --panel: #15111f;
+    --border: #2a2238;
+    --text: #d7dde4;
+    --muted: #8b96a3;
+    --accent: #a78bfa;
+    --accent2: #c4b5fd;
+    --accent-dim: rgba(167, 139, 250, 0.12);
+    --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 80px 0 56px; border-bottom: 1px solid var(--border); }
+  .prompt { font-family: var(--mono); color: var(--accent2); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.15; margin-bottom: 12px; }
+  .tagline { color: var(--muted); font-size: 18px; max-width: 640px; }
+  .links { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { font-family: var(--mono); font-size: 14px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; color: var(--text); }
+  .btn:hover { border-color: var(--accent2); color: var(--accent2); text-decoration: none; }
+
+  section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+  h2 { font-family: var(--mono); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; }
+  h2::before { content: "## "; color: var(--accent); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 22px; display: flex; flex-direction: column; }
+  .card.feature { grid-column: 1 / -1; }
+  .card h3 { font-size: 18px; margin-bottom: 6px; }
+  .card .kind { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 10px; }
+  .card p { color: var(--muted); font-size: 15px; margin-bottom: 14px; }
+  .card ul { color: var(--muted); font-size: 15px; margin: 0 0 14px 18px; }
+  .card li { margin-bottom: 4px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .tag { font-family: var(--mono); font-size: 12px; background: var(--accent-dim); color: var(--accent); padding: 3px 8px; border-radius: 4px; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; }
+  .list-block h3 { font-size: 16px; margin-bottom: 10px; }
+  .list-block ul { list-style: none; color: var(--muted); font-size: 15px; }
+  .list-block li { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .list-block li:last-child { border-bottom: none; }
+  .list-block strong { color: var(--text); font-weight: 600; }
+
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: 13px; font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="prompt">Systems Administration · Edmonton, AB</div>
+    <h1>Hunter Fennell</h1>
+    <p class="tagline">Service Desk Analyst and NAIT System Administration grad. I build and break infrastructure at home so I can fix it properly at work. Currently working toward Network+. Potentially pursuing a Bachelor's degree in Information Systems.</p>
+    <div class="links">
+      <!-- Replace # with Links to appropriate websites here, Probably will forget to do this -->
+      <a class="btn" href="#">LinkedIn</a>
+      <a class="btn" href="mailto:you@example.com">Email</a>
+      <a class="btn" href="#">Resume (PDF)</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Projects</h2>
+    <div class="grid">
+
+      <div class="card feature">
+        <div class="kind">NAIT capstone</div>
+        <h3>Multi-Site Active Directory Enterprise</h3>
+        <p>Designed and built a multi-site Windows Server environment simulating a small enterprise, from routing through identity, certificates and file services.</p>
+        <ul>
+          <li>Multi-site AD forest with pfSense handling inter-site routing</li>
+          <li>Enterprise Certificate Authority (AD CS) for internal PKI</li>
+          <li>DFS namespaces and replication for shared file access across sites</li>
+          <li>Group Policy design for user and computer configuration</li>
+          <li>CSV-driven PowerShell scripts for bulk user and group provisioning</li>
+          <li>Rocket.Chat deployed as an open-source internal application server</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Active Directory</span><span class="tag">pfSense</span><span class="tag">AD CS</span>
+          <span class="tag">DFS</span><span class="tag">GPO</span><span class="tag">PowerShell</span><span class="tag">Rocket.Chat</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kind">Homelab</div>
+        <h3>Proxmox Homelab</h3>
+        <p>A self-hosted environment on Proxmox VE running the services I use day to day, with remote access over Tailscale instead of open ports.</p>
+        <ul>
+          <li>Jellyfin media server</li>
+          <li>Personal Rocket.Chat deployment</li>
+          <li>Palworld dedicated game server on Debian</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Proxmox</span><span class="tag">LXC</span><span class="tag">Debian</span><span class="tag">Tailscale</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kind">Homelab · Security</div>
+        <h3>Self-Hosted Password Manager</h3>
+        <p>Vaultwarden (Bitwarden-compatible) running in an LXC container, published privately through a dedicated Tailscale container using <code>tailscale serve</code> so it is never exposed to the public internet.</p>
+        <div class="tags">
+          <span class="tag">Vaultwarden</span><span class="tag">LXC</span><span class="tag">Tailscale Serve</span><span class="tag">Zero-trust access</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kind">Homelab · AI</div>
+        <h3>On-Prem AI Inference on Raspberry Pi</h3>
+        <p>A local AI inference platform running on a Raspberry Pi. A small project testing whether everyday AI tasks can run at home instead of relying on cloud services.</p>
+        <div class="tags">
+          <span class="tag">Raspberry Pi</span><span class="tag">Linux</span><span class="tag">Self-hosted AI</span><span class="tag">AI Pi-HAT</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kind">Linux · Workstation</div>
+        <h3>Secure Boot Dual-Boot Workstation</h3>
+        <p>CachyOS and Windows 11 on one drive with Limine as the bootloader and Secure Boot kept on using custom keys enrolled through sbctl.</p>
+        <ul>
+          <li>Hand-planned partition layout with a dedicated /boot and Btrfs root</li>
+          <li>Shared NTFS game library mounted via fstab with correct permissions</li>
+          <li>Fixed USB wake issues with kernel parameters</li>
+          <li>Custom Limine theme and boot order</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">CachyOS</span><span class="tag">Arch</span><span class="tag">Limine</span><span class="tag">sbctl</span><span class="tag">Btrfs</span><span class="tag">Windows 11</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kind">Coursework</div>
+        <h3>Digital Forensics Lab Work</h3>
+        <p>Hands-on forensic investigation exercises covering memory, disk and hidden-data analysis.</p>
+        <ul>
+          <li>RAM analysis with Volatility</li>
+          <li>Disk investigation with Autopsy</li>
+          <li>File carving with PhotoRec</li>
+          <li>Steganography and VeraCrypt volumes</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Volatility</span><span class="tag">Autopsy</span><span class="tag">PhotoRec</span><span class="tag">VeraCrypt</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="kind">Coursework</div>
+        <h3>Network Security Lab Work</h3>
+        <p>Hands-on exercises covering network security, including packet analysis, firewall configuration and penetration testing.</p>
+        <ul>
+          <li>Packet analysis with Wireshark</li>
+          <li>Firewall configuration with pfSense</li>
+          <li>Penetration testing with Kali Linux</li>
+          <li>Vulnerability scanning with Nmap and OpenVAS</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Wireshark</span><span class="tag">pfSense</span><span class="tag">Kali Linux</span><span class="tag">Nmap</span><span class="tag">OpenVAS</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="kind">Coursework</div>
+        <h3>Server Administration Lab Work</h3>
+        <p>Hands-on exercises covering server administration, including Active Directory, DNS, DHCP and web server configuration.</p>
+        <ul>
+          <li>Active Directory configuration and management</li>
+          <li>DNS and DHCP configuration</li>
+          <li>Web server configuration with Apache and Nginx</li>
+          <li>File and print server configuration</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Active Directory</span><span class="tag">DNS</span><span class="tag">DHCP</span><span class="tag">Apache</span><span class="tag">Nginx</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="kind">Homelab · Networking</div>
+        <h3>Tailscale Subnet Routing</h3>
+        <p>Using Tailscale to securely access my home network from anywhere without exposing any ports to the public internet.</p>
+        <ul>
+          <li>Subnet routing with Tailscale</li>
+          <li>Secure remote access to home network</li>
+          <li>Zero-trust access to internal services</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Tailscale</span><span class="tag">Zero-trust</span><span class="tag">Subnet Routing</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Background</h2>
+    <div class="two-col">
+      <div class="list-block">
+        <h3>Education & Certs</h3>
+        <ul>
+          <li><strong>Diploma, System Administration</strong> — NAIT (DMIT), 2026<br>3.67 GPA · Dean's Honour Roll all four semesters</li>
+          <li><strong>CompTIA A+</strong></li>
+          <li><strong>Cisco IT Essentials</strong></li>
+          <li><strong>CompTIA Network+</strong> — in progress</li>
+        </ul>
+      </div>
+      <div class="list-block">
+        <h3>Day-to-Day Tools</h3>
+        <ul>
+          <li><strong>Identity:</strong> Active Directory, Microsoft 365, Entra ID, MFA</li>
+          <li><strong>Messaging:</strong> Exchange Online, Outlook</li>
+          <li><strong>Networking:</strong> FortiClient VPN, pfSense, Tailscale</li>
+          <li><strong>Endpoint:</strong> GPO, BitLocker, ConnectWise Automate, RDP</li>
+          <li><strong>Scripting:</strong> PowerShell, Bash</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Edmonton, AB · Built by hand, hosted on GitHub Pages</div>
+</footer>
+
+</body>
+</html>

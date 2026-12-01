@@ -1,6 +1,6 @@
 ![Hunter Fennell - Systems Administration](images/banner.svg)
 
-# Hunter Fennell | Infrastructure Portfolio
+# Infrastructure Portfolio
 
 Tier 1 service desk at an MSP, Edmonton AB. NAIT DMIT System Administration grad (2026). Running a Proxmox homelab on the side. Working on Network+.
 

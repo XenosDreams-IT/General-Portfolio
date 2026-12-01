@@ -45,6 +45,7 @@
   .card ul { color: var(--muted); font-size: 15px; margin: 0 0 14px 18px; }
   .card li { margin-bottom: 4px; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .readmore { font-family: var(--mono); font-size: 13px; margin-bottom: 14px; }
   .tag { font-family: var(--mono); font-size: 12px; background: var(--accent-dim); color: var(--accent); padding: 3px 8px; border-radius: 4px; }
 
   .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; }
@@ -81,6 +82,7 @@
         <h3>Multi-Site Active Directory Enterprise</h3>
         <p>Designed and built a multi-site Windows Server environment simulating a small enterprise, from routing through identity, certificates and file services.</p>
         <ul>
+          <li>Network and AD structure design for 320 users across multiple domains</li>
           <li>Multi-site AD forest with pfSense handling inter-site routing</li>
           <li>Enterprise Certificate Authority (AD CS) for internal PKI</li>
           <li>DFS namespaces and replication for shared file access across sites</li>
@@ -88,6 +90,7 @@
           <li>CSV-driven PowerShell scripts for bulk user and group provisioning</li>
           <li>Rocket.Chat deployed as an open-source internal application server</li>
         </ul>
+        <a class="readmore" href="projects/capstone.html">Read the write-up →</a>
         <div class="tags">
           <span class="tag">Active Directory</span><span class="tag">pfSense</span><span class="tag">AD CS</span>
           <span class="tag">DFS</span><span class="tag">GPO</span><span class="tag">PowerShell</span><span class="tag">Rocket.Chat</span>

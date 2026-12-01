@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Site Active Directory Enterprise — Hunter Fennell</title>
+<meta name="description" content="NAIT capstone: a multi-domain AD forest across three sites with pfSense, PKI, DFS, Group Policy and Rocket.Chat.">
+<style>
+  :root {
+    --bg: #0d0a14;
+    --panel: #15111f;
+    --border: #2a2238;
+    --text: #d7dde4;
+    --muted: #8b96a3;
+    --accent: #a78bfa;
+    --accent2: #c4b5fd;
+    --accent-dim: rgba(167, 139, 250, 0.12);
+    --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 80px 0 56px; border-bottom: 1px solid var(--border); }
+  .prompt { font-family: var(--mono); color: var(--accent2); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.15; margin-bottom: 12px; }
+  .tagline { color: var(--muted); font-size: 18px; max-width: 640px; }
+  .links { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { font-family: var(--mono); font-size: 14px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; color: var(--text); }
+  .btn:hover { border-color: var(--accent2); color: var(--accent2); text-decoration: none; }
+
+  section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+  h2 { font-family: var(--mono); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; }
+  h2::before { content: "## "; color: var(--accent); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 22px; display: flex; flex-direction: column; }
+  .card.feature { grid-column: 1 / -1; }
+  .card h3 { font-size: 18px; margin-bottom: 6px; }
+  .card .kind { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 10px; }
+  .card p { color: var(--muted); font-size: 15px; margin-bottom: 14px; }
+  .card ul { color: var(--muted); font-size: 15px; margin: 0 0 14px 18px; }
+  .card li { margin-bottom: 4px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .readmore { font-family: var(--mono); font-size: 13px; margin-bottom: 14px; }
+  .tag { font-family: var(--mono); font-size: 12px; background: var(--accent-dim); color: var(--accent); padding: 3px 8px; border-radius: 4px; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; }
+  .list-block h3 { font-size: 16px; margin-bottom: 10px; }
+  .list-block ul { list-style: none; color: var(--muted); font-size: 15px; }
+  .list-block li { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .list-block li:last-child { border-bottom: none; }
+  .list-block strong { color: var(--text); font-weight: 600; }
+
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: 13px; font-family: var(--mono); }
+
+  .back { font-family: var(--mono); font-size: 13px; display: inline-block; margin-bottom: 24px; }
+  article { padding: 48px 0 24px; }
+  article h1 { margin-bottom: 8px; }
+  article .kind { font-family: var(--mono); font-size: 13px; color: var(--accent2); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; }
+  article h2 { margin: 56px 0 16px; }
+  article h3 { font-size: 17px; margin: 28px 0 8px; }
+  article p, article li { color: var(--muted); font-size: 16px; }
+  article p { margin-bottom: 14px; }
+  article ul, article ol { margin: 0 0 14px 22px; }
+  article li { margin-bottom: 6px; }
+  article strong { color: var(--text); }
+  code { font-family: var(--mono); font-size: 0.9em; color: var(--accent2); }
+  pre { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; overflow-x: auto; margin: 0 0 16px; }
+  pre code { color: var(--text); font-size: 14px; line-height: 1.7; }
+  .callout { background: var(--accent-dim); border-left: 3px solid var(--accent); border-radius: 6px; padding: 14px 18px; margin: 0 0 16px; }
+  .callout p { margin: 0; color: var(--text); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 28px 0 8px; }
+  .fact { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .fact .num { font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .fact .lbl { font-family: var(--mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .diagram { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 8px 0 16px; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .milestone { border-left: 2px solid var(--border); padding-left: 18px; margin-bottom: 8px; }
+  .milestone h3 { margin-top: 24px; }
+  .milestone h3 span { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-right: 8px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<article>
+  <a class="back" href="../index.html">← Back to projects</a>
+  <div class="kind">NAIT Capstone · Solo Project</div>
+  <h1>Multi-Site Active Directory Enterprise</h1>
+  <p>Planning and building the merged Active Directory and server infrastructure for two fictional companies after an acquisition, across three sites, as a solo 7-week capstone.</p>
+
+  <div class="facts">
+    <div class="fact"><div class="num">3</div><div class="lbl">Domains</div></div>
+    <div class="fact"><div class="num">3</div><div class="lbl">Sites</div></div>
+    <div class="fact"><div class="num">320</div><div class="lbl">Users</div></div>
+    <div class="fact"><div class="num">7</div><div class="lbl">Milestones</div></div>
+    <div class="fact"><div class="num">Solo</div><div class="lbl">Project</div></div>
+  </div>
+
+  <h2>The Scenario</h2>
+  <p><strong>TechLabs</strong>, a 150-person web hosting company in Edmonton, acquired <strong>DesignLabs</strong>, a 150-person software design company in Calgary. DesignLabs also runs a 20-person Learning Services office in Red Deer.</p>
+  <p>Both companies wanted to <strong>keep their own domain names</strong> but share <strong>one Active Directory forest</strong> so staff could collaborate across organizations. That called for two domain trees in the same forest, with Red Deer as a child domain of DesignLabs, each in its own site and subnet.</p>
+
+  <div class="diagram">
+<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Forest diagram: techlabs.com and designlabs.com as two trees, learning.designlabs.com as a child of designlabs.com, sites routed through pfSense">
+  <rect x="10" y="10" width="700" height="310" rx="12" style="fill:none;stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5"/>
+  <text x="30" y="40" style="fill:var(--accent2);font-family:var(--mono);font-size:12px;letter-spacing:0.12em">ONE AD FOREST · TWO DOMAIN TREES</text>
+
+  <line x1="300" y1="105" x2="420" y2="105" style="stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 4"/>
+  <text x="360" y="96" text-anchor="middle" style="fill:var(--muted);font-family:var(--mono);font-size:11px">tree-root trust</text>
+  <line x1="540" y1="140" x2="540" y2="200" style="stroke:var(--accent);stroke-width:1.5"/>
+  <text x="550" y="175" style="fill:var(--muted);font-family:var(--mono);font-size:11px">parent-child</text>
+
+  <rect x="60" y="70" width="240" height="70" rx="8" style="fill:var(--bg);stroke:var(--accent);stroke-width:1.5"/>
+  <text x="180" y="97" text-anchor="middle" style="fill:var(--text);font-family:var(--sans);font-size:16px;font-weight:700">techlabs.com</text>
+  <text x="180" y="117" text-anchor="middle" style="fill:var(--muted);font-family:var(--sans);font-size:12px">Edmonton · 150 users</text>
+  <text x="180" y="132" text-anchor="middle" style="fill:var(--accent);font-family:var(--mono);font-size:11px">Tree 1 · forest root</text>
+
+  <rect x="420" y="70" width="240" height="70" rx="8" style="fill:var(--bg);stroke:var(--accent);stroke-width:1.5"/>
+  <text x="540" y="97" text-anchor="middle" style="fill:var(--text);font-family:var(--sans);font-size:16px;font-weight:700">designlabs.com</text>
+  <text x="540" y="117" text-anchor="middle" style="fill:var(--muted);font-family:var(--sans);font-size:12px">Calgary · 150 users</text>
+  <text x="540" y="132" text-anchor="middle" style="fill:var(--accent);font-family:var(--mono);font-size:11px">Tree 2 · root</text>
+
+  <rect x="420" y="200" width="240" height="70" rx="8" style="fill:var(--bg);stroke:var(--accent);stroke-width:1.5"/>
+  <text x="540" y="227" text-anchor="middle" style="fill:var(--text);font-family:var(--sans);font-size:15px;font-weight:700">learning.designlabs.com</text>
+  <text x="540" y="247" text-anchor="middle" style="fill:var(--muted);font-family:var(--sans);font-size:12px">Red Deer · 20 users</text>
+  <text x="540" y="262" text-anchor="middle" style="fill:var(--accent);font-family:var(--mono);font-size:11px">Child domain</text>
+
+  <rect x="60" y="200" width="240" height="70" rx="8" style="fill:var(--bg);stroke:var(--border);stroke-width:1.5"/>
+  <text x="180" y="227" text-anchor="middle" style="fill:var(--text);font-family:var(--sans);font-size:15px;font-weight:700">pfSense router</text>
+  <text x="180" y="247" text-anchor="middle" style="fill:var(--muted);font-family:var(--sans);font-size:12px">Routes all 3 site subnets</text>
+  <text x="180" y="262" text-anchor="middle" style="fill:var(--muted);font-family:var(--mono);font-size:11px">NAT to the internet</text>
+
+  <text x="360" y="305" text-anchor="middle" style="fill:var(--muted);font-family:var(--mono);font-size:11px">Each domain in its own AD site and subnet</text>
+</svg>
+</div>
+
+  <h2>Planning</h2>
+  <p>I treated it like a real client engagement and produced the project documents before building anything:</p>
+  <ul>
+    <li><strong>Project charter and scope:</strong> purpose, business objectives, deliverables, success criteria, assumptions, constraints and risks.</li>
+    <li><strong>Project schedule (MS Project):</strong> four phases (initiation, planning, implementation, closure) with seven implementation milestones.</li>
+    <li><strong>Network map:</strong> the provided subnets for each site and how they route through pfSense.</li>
+    <li><strong>AD structure map:</strong> OUs, security groups and computer objects for all 320 users across the three domains.</li>
+  </ul>
+  <!-- NOTE: Add the network map and AD structure map images here, e.g. <img src="../images/capstone-network.png" alt="Network map" style="width:100%;border-radius:8px"> -->
+
+  <h2>Build</h2>
+
+  <div class="milestone">
+    <h3><span>01</span>Routing &amp; server prep</h3>
+    <ul>
+      <li>Built a pfSense router and VMware virtual networks for the Edmonton, Calgary and Red Deer subnets, with NAT for internet access.</li>
+      <li>Deployed and updated all Windows Server 2019 and Linux servers, set static IPs and disabled IPv6 across the environment.</li>
+    </ul>
+  </div>
+
+  <div class="milestone">
+    <h3><span>02</span>AD DS forest</h3>
+    <ul>
+      <li>Built <code>techlabs.com</code> as the forest root, then created AD sites and subnets for all three locations.</li>
+      <li>Added <code>designlabs.com</code> as a new tree in the forest, and <code>learning.designlabs.com</code> as its child domain.</li>
+      <li>Validated replication and DNS zones between every domain controller.</li>
+    </ul>
+    <p>The tricky part was getting each new DC to find the forest. Out of the box, each DC only knows its own DNS zone, so promoting a new tree fails because it can't locate the forest root. Here's how I solved it:</p>
+
+    <p><strong>Conditional forwarders.</strong> In DNS Manager on each tree root DC, under <strong>Conditional Forwarders → New Conditional Forwarder</strong>:</p>
+    <ul>
+      <li><strong>On the techlabs.com DC:</strong> forward <code>designlabs.com</code> to the DesignLabs DC's IP.</li>
+      <li><strong>On the designlabs.com DC:</strong> forward <code>techlabs.com</code> to the TechLabs DC's IP.</li>
+    </ul>
+
+    <p><strong>Re-register DNS on the forest root DC</strong>, so its SRV records are published:</p>
+    <pre><code>ipconfig /flushdns
+ipconfig /registerdns
+net stop netlogon &amp; net start netlogon</code></pre>
+
+    <p><strong>Point the new DC's preferred DNS at the forest root DC</strong>, then <strong>verify before promoting</strong>:</p>
+    <pre><code>ipconfig /flushdns
+ipconfig /all
+nslookup -type=SRV _ldap._tcp.dc._msdcs.techlabs.com
+nltest /dsgetdc:techlabs.com
+w32tm /query /status
+w32tm /resync</code></pre>
+    <ul>
+      <li><code>nslookup -type=SRV</code> confirms the new DC can see the forest root's domain controller records.</li>
+      <li><code>nltest /dsgetdc</code> confirms it can actually locate a domain controller.</li>
+      <li><code>w32tm</code> checks time sync. Kerberos fails if clocks drift more than 5 minutes apart.</li>
+    </ul>
+
+    <p><strong>Promote using UPN credentials</strong> for the existing forest:</p>
+    <pre><code>Administrator@techlabs.com</code></pre>
+  </div>
+
+  <div class="milestone">
+    <h3><span>03</span>OUs &amp; users with PowerShell</h3>
+    <ul>
+      <li>Created department OUs for each domain, following the org chart in the case study.</li>
+      <li>Provisioned all <strong>320 users</strong> (150 Edmonton, 150 Calgary, 20 Red Deer) from CSV files with PowerShell. Each account was fully populated: title, department, company, office address, phone and manager.</li>
+      <li>Built security groups for every department and role, following Microsoft's group nesting best practices.</li>
+    </ul>
+    <!-- NOTE: If you still have the PowerShell script, a short cleaned-up snippet here would be great. Strip passwords first -->
+  </div>
+
+  <div class="milestone">
+    <h3><span>04</span>Group Policy</h3>
+    <ul>
+      <li>Domain password policy for every domain, plus a stricter <strong>Fine-Grained Password Policy (PSO)</strong> for Server Support staff.</li>
+      <li>A screen saver with a password lock after 1 minute idle for managers in both companies.</li>
+      <li>Control Panel blocked for one user group, Internet Explorer security pages locked down with IT exempted, and Chrome browser policies.</li>
+      <li><strong>AppLocker</strong> rules blocking selected software on a domain-joined Windows 10 client.</li>
+      <li><strong>Roaming profiles</strong> for IT support, with <strong>disk quotas</strong> on the profile storage drive.</li>
+    </ul>
+  </div>
+
+  <div class="milestone">
+    <h3><span>05</span>Enterprise Certificate Authority</h3>
+    <ul>
+      <li>Deployed an Enterprise Root CA (AD CS) in the forest using SHA-256.</li>
+      <li>Published User, Computer and Web Server templates and enabled <strong>auto-enrollment by GPO</strong> for users and workstations, then verified it on clients.</li>
+    </ul>
+  </div>
+
+  <div class="milestone">
+    <h3><span>06</span>DFS</h3>
+    <ul>
+      <li>Built a DFS namespace with folder targets and replication for cross-domain file sharing.</li>
+      <li>Set share permissions to Full Control and enforced access through <strong>NTFS permissions</strong>, using universal groups so users from other domain trees could get read or modify access.</li>
+    </ul>
+  </div>
+
+  <div class="milestone">
+    <h3><span>07</span>Application server: Rocket.Chat</h3>
+    <ul>
+      <li>Joined a Linux server to the domain and deployed <strong>Rocket.Chat</strong> in Docker with MongoDB, as an open-source internal chat platform.</li>
+      <li>Created DNS A records and conditional forwarders so every domain could resolve it.</li>
+      <li>Put Rocket.Chat (port 3000) behind a <strong>reverse proxy on 443</strong>, secured with a certificate issued by the Enterprise CA. Opened 443 at each site through pfSense, and redirected HTTP to HTTPS.</li>
+    </ul>
+  </div>
+
+  <h2>Troubleshooting</h2>
+
+  <h3>DNS replication blocked by a firewall rule</h3>
+  <p>DNS replication between domain controllers kept failing, and it was the most common problem across the class. I traced it to the pfSense router carried over from a previous course: it had a firewall rule blocking traffic from one of the VMware virtual networks. DNS and AD replication traffic was being dropped before it reached the other DC.</p>
+  <!-- NOTE: Add which interface/rule it was and exactly what you changed -->
+  <div class="callout"><p>I was the one who identified the cause, and I walked several classmates through finding and fixing the rule in pfSense.</p></div>
+
+  <h3>Certificates on Linux</h3>
+  <p>Securing Rocket.Chat with HTTPS meant taking a certificate from a Windows Enterprise CA and getting it working on a Linux server. That involved converting certificate files between Windows and Linux formats before the reverse proxy could serve HTTPS. It was my first time applying certificates in a Linux and open-source setting.</p>
+  <!-- NOTE: Add the actual conversion commands you used, e.g. openssl pkcs12 ... -->
+
+  <h2>Outcome</h2>
+  <ul>
+    <li>A single forest with two domain trees and a child domain, replicating across three sites through pfSense.</li>
+    <li>320 users provisioned automatically from CSV with complete attributes and role-based security groups.</li>
+    <li>Forest-wide Group Policy, PKI with auto-enrollment, cross-domain DFS, and a domain-integrated Rocket.Chat server on HTTPS.</li>
+  </ul>
+
+  <h2>Lessons Learned</h2>
+  <ul>
+    <li><strong>When replication fails, check the firewall early.</strong> Unexpected firewall rules on reused infrastructure were behind the biggest issue of the project.</li>
+    <li><strong>Verify before you promote.</strong> Running <code>nslookup</code>, <code>nltest</code> and <code>w32tm</code> first saves hours of troubleshooting a failed DC promotion.</li>
+    <li><strong>Plan the schedule and stick to it.</strong> Balancing the project with other coursework only worked because of the upfront schedule.</li>
+  </ul>
+  <!-- NOTE: Your review mentioned NTFS permissions as a weak point. If you've done labs on it since, a line here like "Since then I've..." shows growth -->
+
+  <h2>Skills Used</h2>
+  <div class="tags">
+    <span class="tag">Active Directory</span><span class="tag">AD Sites &amp; Services</span><span class="tag">DNS</span>
+    <span class="tag">pfSense</span><span class="tag">VMware</span><span class="tag">PowerShell</span>
+    <span class="tag">Group Policy</span><span class="tag">Fine-Grained Password Policy</span><span class="tag">AppLocker</span>
+    <span class="tag">AD CS</span><span class="tag">DFS</span><span class="tag">NTFS Permissions</span>
+    <span class="tag">Docker</span><span class="tag">Rocket.Chat</span><span class="tag">Reverse Proxy</span>
+    <span class="tag">Project Planning</span><span class="tag">MS Project</span>
+  </div>
+</article>
+</div>
+
+<footer>
+  <div class="wrap">Edmonton, AB · Built by hand, hosted on GitHub Pages</div>
+</footer>
+
+</body>
+</html>

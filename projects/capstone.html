@@ -203,7 +203,7 @@ w32tm /resync</code></pre>
       <li>Provisioned all <strong>320 users</strong> (150 Edmonton, 150 Calgary, 20 Red Deer) from CSV files with PowerShell. Each account was fully populated: title, department, company, office address, phone and manager.</li>
       <li>Built security groups for every department and role, following Microsoft's group nesting best practices.</li>
     </ul>
-    <!-- NOTE: If you still have the PowerShell script, a short cleaned-up snippet here would be great. Strip passwords first -->
+    <!-- NOTE: If I still have the PowerShell script, a short cleaned-up snippet here would be great. Strip passwords first -->
   </div>
 
   <div class="milestone">
@@ -218,7 +218,7 @@ w32tm /resync</code></pre>
   </div>
 
   <div class="milestone">
-    <h3><span>05</span>Enterprise Certificate Authority</h3>
+    <h3><span>05</span>Enterprise Certificate Authority</h3
     <ul>
       <li>Deployed an Enterprise Root CA (AD CS) in the forest using SHA-256.</li>
       <li>Published User, Computer and Web Server templates and enabled <strong>auto-enrollment by GPO</strong> for users and workstations, then verified it on clients.</li>
@@ -246,12 +246,12 @@ w32tm /resync</code></pre>
 
   <h3>DNS replication blocked by a firewall rule</h3>
   <p>DNS replication between domain controllers kept failing, and it was the most common problem across the class. I traced it to the pfSense router carried over from a previous course: it had a firewall rule blocking traffic from one of the VMware virtual networks. DNS and AD replication traffic was being dropped before it reached the other DC.</p>
-  <!-- NOTE: Add which interface/rule it was and exactly what you changed -->
+  <!-- NOTE: Add which interface/rule it was and exactly what I changed -->
   <div class="callout"><p>I was the one who identified the cause, and I walked several classmates through finding and fixing the rule in pfSense.</p></div>
 
   <h3>Certificates on Linux</h3>
   <p>Securing Rocket.Chat with HTTPS meant taking a certificate from a Windows Enterprise CA and getting it working on a Linux server. That involved converting certificate files between Windows and Linux formats before the reverse proxy could serve HTTPS. It was my first time applying certificates in a Linux and open-source setting.</p>
-  <!-- NOTE: Add the actual conversion commands you used, e.g. openssl pkcs12 ... -->
+  <!-- NOTE: Add the actual conversion commands I used, e.g. openssl pkcs12 ...  may need to reopen VMware VMs to check what I did originally ~9 months ago during my open source section of Capstone-->
 
   <h2>Outcome</h2>
   <ul>
@@ -266,7 +266,7 @@ w32tm /resync</code></pre>
     <li><strong>Verify before you promote.</strong> Running <code>nslookup</code>, <code>nltest</code> and <code>w32tm</code> first saves hours of troubleshooting a failed DC promotion.</li>
     <li><strong>Plan the schedule and stick to it.</strong> Balancing the project with other coursework only worked because of the upfront schedule.</li>
   </ul>
-  <!-- NOTE: Your review mentioned NTFS permissions as a weak point. If you've done labs on it since, a line here like "Since then I've..." shows growth -->
+  <!-- NOTE: My review mentioned NTFS permissions as a weak point. If you've done labs on it since, I should add a line here like "Since then I've..." it shows growth in my knowledge/skillset-->
 
   <h2>Skills Used</h2>
   <div class="tags">

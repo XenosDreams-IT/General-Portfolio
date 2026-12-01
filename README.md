@@ -48,7 +48,7 @@ Tier 1 service desk at an MSP, Edmonton AB. NAIT DMIT System Administration grad
 | Tailscale subnet router | Debian 12 LXC | Remote access to the LAN, no port forwarding |
 | Vaultwarden | LXC | Published through a separate Tailscale LXC with `tailscale serve` |
 | Jellyfin | Proxmox | Media server |
-| Palworld | Debian | Dedicated game server |
+| Game servers | Debian | Steam-based dedicated servers |
 | Local AI inference | Raspberry Pi + AI HAT | Testing on-prem inference vs. cloud |
 | Workstation | CachyOS + Windows 11 | Limine, Secure Boot with custom keys via `sbctl`, Btrfs root |
 

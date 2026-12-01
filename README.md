@@ -2,7 +2,7 @@
 
 # Infrastructure Portfolio
 
-Tier 1 service desk at an MSP, Edmonton AB. NAIT DMIT System Administration grad (2026). Running a Proxmox homelab on the side. Working on Network+.
+Tier 1 service desk at Yardstick Technologies (MSP), Edmonton AB. NAIT DMIT System Administration grad (2026). Running a Proxmox homelab on the side. Working on Network+.
 
 **Site:** https://xenosdreams-it.github.io
 **LinkedIn:** https://www.linkedin.com/in/hunter-fennell-64242026a
@@ -11,11 +11,25 @@ Tier 1 service desk at an MSP, Edmonton AB. NAIT DMIT System Administration grad
 
 | | |
 |---|---|
-| Role | Service Desk Analyst (Tier 1), MSP |
+| Role | Service Desk Analyst (Tier 1), Yardstick Technologies |
 | Education | Diploma, System Administration, NAIT, 2026 (3.67 GPA, Dean's Honour Roll x4) |
 | Certs | CompTIA A+, Cisco IT Essentials |
 | In progress | CompTIA Network+ |
 | Focus | Infrastructure and networking |
+
+## Experience
+
+**Service Desk Analyst, Tier 1** · Yardstick Technologies (MSP) · Jun 2026 – present
+
+- First-line support for SMB clients by phone, email and remote session. Ticket queue, Tier 2 escalation.
+- Client knowledge bases for issue resolution per client standards.
+- Site champion / main contact liaison: approvals, outage and account-compromise notifications, larger incidents.
+- Per-client scope agreements. Out-of-scope work approved through the client contact first.
+- M365 / Entra ID: accounts, licensing, MFA resets, shared mailboxes, delegation, Outlook repair.
+- AD: users, groups, OU organization, GPO application.
+- Security: compromised-account lockdown and triage, spam blocking.
+- FortiClient VPN, mapped drives, IP printers and drivers, BitLocker recovery, hardware triage and warranty.
+- LOB apps (Adobe, QuickBooks, Sage, Zoom), RDP server access, ConnectWise Automate.
 
 ## Projects
 

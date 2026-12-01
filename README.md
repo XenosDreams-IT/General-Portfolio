@@ -4,7 +4,7 @@
 
 Tier 1 service desk at Yardstick Technologies (MSP), Edmonton AB. NAIT DMIT System Administration grad (2026). Running a Proxmox homelab on the side. Working on Network+.
 
-**Site:** https://xenosdreams-it.github.io
+**Site:** https://xenosdreams-it.github.io/General-Portfolio/
 **LinkedIn:** https://www.linkedin.com/in/hunter-fennell-64242026a
 
 ## Profile
@@ -35,8 +35,8 @@ Tier 1 service desk at Yardstick Technologies (MSP), Edmonton AB. NAIT DMIT Syst
 
 | Project | Environment | Stack | Write-up |
 |---|---|---|---|
-| Multi-Site AD Enterprise (capstone, solo) | VMware, 3 sites / 3 subnets | Server 2019, AD DS, pfSense, AD CS, DFS-N/DFS-R, GPO, PowerShell, Docker, Rocket.Chat | [capstone](https://xenosdreams-it.github.io/projects/capstone.html) |
-| Secure Chat Line | Proxmox VE | Debian 12 LXC, Ubuntu VM, Tailscale, Docker Compose, Rocket.Chat, MongoDB 6 | [secure-chat](https://xenosdreams-it.github.io/projects/secure-chat.html) |
+| Multi-Site AD Enterprise (capstone, solo) | VMware, 3 sites / 3 subnets | Server 2019, AD DS, pfSense, AD CS, DFS-N/DFS-R, GPO, PowerShell, Docker, Rocket.Chat | [capstone](https://xenosdreams-it.github.io/General-Portfolio/projects/capstone.html) |
+| Secure Chat Line | Proxmox VE | Debian 12 LXC, Ubuntu VM, Tailscale, Docker Compose, Rocket.Chat, MongoDB 6 | [secure-chat](https://xenosdreams-it.github.io/General-Portfolio/projects/secure-chat.html) |
 | Network Security Labs | NAIT coursework | Wireshark, pfSense, Kali, Nmap, OpenVAS | |
 | Server Admin Labs | NAIT coursework | AD, DNS, DHCP, Apache, Nginx | |
 | Digital Forensics Labs | NAIT coursework | Volatility, Autopsy, PhotoRec, VeraCrypt | |

@@ -1,0 +1,48 @@
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.directory
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Secrets and credentials - never commit these
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.kdbx
+secrets/
+
+# Raw data that may hold real names or passwords (e.g. AD user import CSVs)
+*.csv
+!scripts/**/sample*.csv
+
+# Security tooling output - sanitize before ever committing
+*.pcap
+*.pcapng
+*.cap
+*.evtx
+*.etl
+*.dmp
+*.mem
+*.raw
+*.vmem
+*.nessus
+*.gnmap
+*.nmap
+scan-results/
+reports/
+
+# Logs and scratch
+*.log
+logs/
+scratch/
+private/

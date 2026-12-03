@@ -152,7 +152,8 @@
         <h3>Proxmox Homelab</h3>
         <p>A self-hosted environment on Proxmox VE running the services I use day to day, with remote access over Tailscale instead of open ports.</p>
         <ul>
-          <li>Jellyfin media server</li>
+          <li>Jellyfin media server in a Debian LXC, on a dedicated ZFS dataset across mirrored 15K RPM drives</li>
+          <li>Containers set to start on boot, with Proxmox sign-in protected by passkey 2FA</li>
           <li>Personal Rocket.Chat deployment</li>
           <li>Steam-based dedicated game servers on Debian</li>
         </ul>
@@ -173,7 +174,7 @@
       <div class="card">
         <div class="kind">Homelab · AI</div>
         <h3>On-Prem AI Inference on Raspberry Pi</h3>
-        <p>A local AI inference platform running on a Raspberry Pi. A small project testing whether everyday AI tasks can run at home instead of relying on cloud services.</p>
+        <p>A local AI inference platform running LM Studio on a Raspberry Pi 5. A small project testing whether everyday AI tasks can run at home instead of relying on cloud services.</p>
         <div class="tags">
           <span class="tag">Raspberry Pi</span><span class="tag">Linux</span><span class="tag">Self-hosted AI</span><span class="tag">AI Pi-HAT</span>
         </div>
@@ -203,6 +204,8 @@
           <li>Disk investigation with Autopsy</li>
           <li>File carving with PhotoRec</li>
           <li>Steganography and VeraCrypt volumes</li>
+          <li>Tracing a suspicious service's randomly named executable to its process ID, port and protocol</li>
+          <li>Password hash cracking and a Metasploit exploitation lab against a legacy Windows target</li>
         </ul>
         <div class="tags">
           <span class="tag">Volatility</span><span class="tag">Autopsy</span><span class="tag">PhotoRec</span><span class="tag">VeraCrypt</span>
@@ -231,9 +234,14 @@
           <li>DNS and DHCP configuration</li>
           <li>Web server configuration with Apache and Nginx</li>
           <li>File and print server configuration</li>
+          <li>Exchange database availability group (DAG), including fixing failover cluster errors</li>
+          <li>Multi-server SharePoint 2019 farm, including a distributed cache fix</li>
+          <li>Remote Desktop Services collection with dedicated storage</li>
+          <li>Windows Admin Center secured by a two-tier PKI (offline root CA and subordinate CA)</li>
+          <li>LAMP stack and Webmin on Ubuntu Server</li>
         </ul>
         <div class="tags">
-          <span class="tag">Active Directory</span><span class="tag">DNS</span><span class="tag">DHCP</span><span class="tag">Apache</span><span class="tag">Nginx</span>
+          <span class="tag">Active Directory</span><span class="tag">DNS</span><span class="tag">DHCP</span><span class="tag">Exchange</span><span class="tag">SharePoint</span><span class="tag">RDS</span><span class="tag">AD CS</span><span class="tag">Apache</span><span class="tag">Nginx</span>
         </div>
       </div>
       <div class="card">
@@ -244,6 +252,7 @@
           <li>Subnet routing with Tailscale</li>
           <li>Secure remote access to home network</li>
           <li>Zero-trust access to internal services</li>
+          <li>Tested the router as an exit node, then switched it back to subnet routing</li>
         </ul>
         <div class="tags">
           <span class="tag">Tailscale</span><span class="tag">Zero-trust</span><span class="tag">Subnet Routing</span>

@@ -1,0 +1,86 @@
+#!/bin/bash
+
+# Start counter for the number of selections made by the user and processed by the script
+selections=0
+
+# Controls the menu loop, set to false when the user picks Exit
+loop_program=true
+
+while [ $loop_program == true ]; do
+  # Integrated counter named selection stack overflow helped with counter integration (https://stackoverflow.com/questions/13638670/adding-counter-in-shell-script)
+  ((selections++))
+
+  # Display the menu options to user
+  echo "Please enter one of the following options:"
+  echo "1. Move empty files"
+  echo "2. Check file size"
+  echo "3. Which file is newer"
+  echo "4. File check rwx"
+  echo "5. Exit"
+  echo -n "Enter choice: "
+  read choice
+
+  case $choice in
+    1)
+      # Call the move_empty script and check its exit status
+      ./move_empty
+      status=$?
+      if [ $status -eq 55 ]; then
+        echo "move_empty: FAILURE"
+      fi
+      ;;
+    2)
+      # Prompt the user for a file name and call the file_size script
+      echo -n "Enter filename: "
+      read filename
+      ./file_size "$filename"
+      status=$?
+      if [ $status -eq 0 ]; then
+        echo "file_size: you did it!"
+      elif [ $status -eq 2 ]; then
+        echo "file_size: no good"
+      fi
+      ;;
+    3)
+      # Prompt the user for two file names and check which one is newer
+      echo -n "Enter first filename: "
+      read file1
+      echo -n "Enter second filename: "
+      read file2
+      if [ ! -f "$file1" ] || [ ! -f "$file2" ]; then
+        echo "Error: Both files must exist and be regular files."
+      else
+        if [ "$file1" -nt "$file2" ]; then
+          echo "$file1 is newer than $file2"
+        elif [ "$file2" -nt "$file1" ]; then
+          echo "$file2 is newer than $file1"
+        else
+          echo "They're like twins!"
+        fi
+      fi
+      ;;
+    4)
+      # Prompt the user for a file names and check its the permissions
+      echo -n "Enter filename: "
+      read filename
+      if [ -e "$filename" ]; then
+        [ -r "$filename" ] && echo "$filename is readable"
+        [ -w "$filename" ] && echo "$filename is writable"
+        [ -x "$filename" ] && echo "$filename is executable"
+      else
+        echo "Error: File does not exist."
+      fi
+      ;;
+    5)
+      # Display the number of selections processed and exit the loop
+      echo "menu_script processed $selections selections"
+      loop_program=false
+      ;;
+    *)
+      # Handle invalid input
+      echo "Invalid input"
+      ;;
+  esac
+done
+
+exit 0

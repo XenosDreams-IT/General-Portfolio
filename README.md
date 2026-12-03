@@ -38,15 +38,18 @@ Tier 1 service desk at Yardstick Technologies (MSP), Edmonton AB. NAIT DMIT Syst
 | Multi-Site AD Enterprise (capstone, solo) | VMware, 3 sites / 3 subnets | Server 2019, AD DS, pfSense, AD CS, DFS-N/DFS-R, GPO, PowerShell, Docker, Rocket.Chat | [capstone](https://xenosdreams-it.github.io/General-Portfolio/projects/capstone.html) |
 | Secure Chat Line | Proxmox VE | Debian 12 LXC, Ubuntu VM, Tailscale, Docker Compose, Rocket.Chat, MongoDB 6 | [secure-chat](https://xenosdreams-it.github.io/General-Portfolio/projects/secure-chat.html) |
 | Network Security Labs | NAIT coursework | Wireshark, pfSense, Kali, Nmap, OpenVAS | |
-| Server Admin Labs | NAIT coursework | AD, DNS, DHCP, Apache, Nginx | |
-| Digital Forensics Labs | NAIT coursework | Volatility, Autopsy, PhotoRec, VeraCrypt | |
+| Server Admin Labs | NAIT coursework | AD, DNS, DHCP, Exchange DAG, SharePoint 2019 farm, RDS, WAC with two-tier PKI, LAMP, Webmin | |
+| Digital Forensics Labs | NAIT coursework | Volatility, Autopsy, PhotoRec, VeraCrypt, Metasploit, hash cracking | |
 
 ### Multi-Site AD Enterprise
 
 - Forest root `techlabs.com` (Edmonton), second tree `designlabs.com` (Calgary), child domain `learning.designlabs.com` (Red Deer). Each domain in its own AD site and subnet.
 - Cross-tree name resolution via conditional forwarders, verified with `nslookup -type=SRV`, `nltest /dsgetdc` and `w32tm` before promotion.
 - 320 users bulk-created from CSV with PowerShell, full attributes including manager and department.
-- PSO for Server Support, AppLocker, roaming profiles with disk quotas, Enterprise Root CA with GPO auto-enrollment.
+- PSO for Server Support, AppLocker (Notepad++ deny rule), roaming profiles with disk quotas, Enterprise Root CA with GPO auto-enrollment.
+- Cross-domain DFS with two universal groups per domain (Read / Modify), NTFS doing the restriction.
+- Rocket.Chat behind Nginx on 443 with an Enterprise CA cert. Browsers rejected it until it was reissued with a SAN.
+- Cross-domain logins broken by a `255.0.0.0` mask on the client; fixed and verified with `Test-NetConnection` on 88/389/445.
 - DNS replication failures traced to a leftover pfSense rule blocking one of the VMnets. Helped other students fix the same issue.
 
 ### Secure Chat Line
@@ -61,12 +64,16 @@ Tier 1 service desk at Yardstick Technologies (MSP), Edmonton AB. NAIT DMIT Syst
 | Service | Platform | Notes |
 |---|---|---|
 | Proxmox VE | Bare metal | LXC containers and VMs |
-| Tailscale subnet router | Debian 12 LXC | Remote access to the LAN, no port forwarding |
+| Tailscale subnet router | Debian 12 LXC | Remote access to the LAN, no port forwarding. Tested as an exit node, then reverted |
 | Vaultwarden | LXC | Published through a separate Tailscale LXC with `tailscale serve` |
-| Jellyfin | Proxmox | Media server |
+| Jellyfin | Debian LXC | Dedicated ZFS dataset on mirrored 15K RPM drives |
 | Game servers | Debian | Steam-based dedicated servers |
-| Local AI inference | Raspberry Pi + AI HAT | Testing on-prem inference vs. cloud |
+| Local AI inference | Raspberry Pi 5 + AI HAT | LM Studio, testing on-prem inference vs. cloud |
 | Workstation | CachyOS + Windows 11 | Limine, Secure Boot with custom keys via `sbctl`, Btrfs root |
+
+## Scripts
+
+PowerShell and Bash from coursework and the capstone, including AD OU and user provisioning: [scripts/](scripts/README.md)
 
 ## Skills
 

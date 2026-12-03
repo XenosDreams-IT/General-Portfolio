@@ -212,13 +212,13 @@ w32tm /resync</code></pre>
       <li>Domain password policy for every domain, plus a stricter <strong>Fine-Grained Password Policy (PSO)</strong> for Server Support staff.</li>
       <li>A screen saver with a password lock after 1 minute idle for managers in both companies.</li>
       <li>Control Panel blocked for one user group, Internet Explorer security pages locked down with IT exempted, and Chrome browser policies.</li>
-      <li><strong>AppLocker</strong> rules blocking selected software on a domain-joined Windows 10 client.</li>
+      <li><strong>AppLocker</strong> deny rule blocking Notepad++ on a domain-joined Windows 10 client.</li>
       <li><strong>Roaming profiles</strong> for IT support, with <strong>disk quotas</strong> on the profile storage drive.</li>
     </ul>
   </div>
 
   <div class="milestone">
-    <h3><span>05</span>Enterprise Certificate Authority</h3
+    <h3><span>05</span>Enterprise Certificate Authority</h3>
     <ul>
       <li>Deployed an Enterprise Root CA (AD CS) in the forest using SHA-256.</li>
       <li>Published User, Computer and Web Server templates and enabled <strong>auto-enrollment by GPO</strong> for users and workstations, then verified it on clients.</li>
@@ -229,7 +229,7 @@ w32tm /resync</code></pre>
     <h3><span>06</span>DFS</h3>
     <ul>
       <li>Built a DFS namespace with folder targets and replication for cross-domain file sharing.</li>
-      <li>Set share permissions to Full Control and enforced access through <strong>NTFS permissions</strong>, using universal groups so users from other domain trees could get read or modify access.</li>
+      <li>Set share permissions to Full Control and enforced access through <strong>NTFS permissions</strong>, using universal groups so users from other domain trees could get read or modify access. I kept it to two groups per domain (for example <code>UG-TL-Read</code> and <code>UG-TL-Modify</code>) rather than one per folder.</li>
     </ul>
   </div>
 
@@ -237,8 +237,8 @@ w32tm /resync</code></pre>
     <h3><span>07</span>Application server: Rocket.Chat</h3>
     <ul>
       <li>Joined a Linux server to the domain and deployed <strong>Rocket.Chat</strong> in Docker with MongoDB, as an open-source internal chat platform.</li>
-      <li>Created DNS A records and conditional forwarders so every domain could resolve it.</li>
-      <li>Put Rocket.Chat (port 3000) behind a <strong>reverse proxy on 443</strong>, secured with a certificate issued by the Enterprise CA. Opened 443 at each site through pfSense, and redirected HTTP to HTTPS.</li>
+      <li>Created an A record for <code>rocketchat.learning.designlabs.com</code> in the Learning zone, resolvable from every domain through conditional forwarders.</li>
+      <li>Put Rocket.Chat (port 3000) behind an <strong>Nginx reverse proxy on 443</strong>, secured with a certificate issued by the Enterprise CA from a custom web server template. Opened 443 at each site through pfSense, and redirected HTTP to HTTPS.</li>
     </ul>
   </div>
 
@@ -249,9 +249,69 @@ w32tm /resync</code></pre>
   <!-- NOTE: Add which interface/rule it was and exactly what I changed -->
   <div class="callout"><p>I was the one who identified the cause, and I walked several classmates through finding and fixing the rule in pfSense.</p></div>
 
-  <h3>Certificates on Linux</h3>
-  <p>Securing Rocket.Chat with HTTPS meant taking a certificate from a Windows Enterprise CA and getting it working on a Linux server. That involved converting certificate files between Windows and Linux formats before the reverse proxy could serve HTTPS. It was my first time applying certificates in a Linux and open-source setting.</p>
-  <!-- NOTE: Add the actual conversion commands I used, e.g. openssl pkcs12 ...  may need to reopen VMware VMs to check what I did originally ~9 months ago during my open source section of Capstone-->
+  <h3>Cross-domain logins failing: a wrong subnet mask</h3>
+  <p>TechLabs users couldn't sign in to a client joined to DesignLabs, and Group Policy couldn't reach SYSVOL. The client had a <code>255.0.0.0</code> mask, so it treated the other site's subnet as local and never sent that traffic to the gateway. After correcting the mask, I confirmed the Kerberos, LDAP and SMB ports were reachable, then checked policy results:</p>
+  <pre><code>Test-NetConnection dc01.techlabs.com -Port 88
+Test-NetConnection dc01.techlabs.com -Port 389
+Test-NetConnection dc01.techlabs.com -Port 445
+gpupdate /force
+gpresult /r</code></pre>
+
+  <h3>Replication errors while DNS looked fine</h3>
+  <p>Replication between DC01 and DC03 failed with "RPC server is unavailable" even though the conditional forwarders resolved every name. Name resolution only proves a record can be looked up. It doesn't prove the RPC and SMB ports are reachable or that Kerberos authentication succeeds. I tested each layer separately:</p>
+  <pre><code>nslookup dc03.learning.designlabs.com
+Test-NetConnection &lt;DC03-IP&gt; -Port 135
+Test-NetConnection &lt;DC03-IP&gt; -Port 445
+repadmin /showrepl</code></pre>
+  <!-- NOTE: Confirm the root cause I found for the DC03 errors (IP/subnet mismatch with the diagram?) and add it here -->
+
+  <h3>AppLocker: the wrong test app, then broken Search</h3>
+  <p>My first rule blocked MS Paint and never took effect. Paint lives under <code>%WINDIR%</code>, which the default AppLocker allow rules cover, so I switched to a deny rule for Notepad++. Once enforcement was on, Windows Search stopped working on the client. That happened with path, publisher and file hash rules alike. Switching the policy to audit mode brought Search back, which confirmed AppLocker enforcement was the cause rather than the rule type.</p>
+  <!-- NOTE: Add how I resolved the Search issue in the end (separate test OU / allow rules for SearchHost etc.) -->
+
+  <h3>Roaming profiles loading as temporary profiles</h3>
+  <p>TechLabs IT users signing in on the DesignLabs client got a temporary profile instead of their roaming one. I traced it to permissions on the hidden <code>\\DC01\Profiles$</code> share, then verified each user's profile path resolved correctly before retesting.</p>
+
+  <h3>DFS: "network path not found" (0x80070035)</h3>
+  <p>The Learning share worked from the DFS server but returned <code>0x80070035</code> from the client. I stopped chasing permissions and fixed name resolution from the client first. Then I set the NTFS permissions on each domain's root folder with the Read and Modify universal groups, and tested a Read user, a Modify user and a user from another domain tree.</p>
+
+  <h3>Rocket.Chat certificate: "not secure" until the SAN was added</h3>
+  <p>The certificate was issued correctly and the CA was trusted, but browsers still flagged the site with a Common Name error. The certificate had a CN and no Subject Alternative Name, and modern browsers only check the SAN. I generated a new key and CSR on the Ubuntu server with the SAN included, had the Windows CA sign it, and converted it for Nginx:</p>
+  <pre><code># rocketchat-san.cnf
+[req]
+default_bits = 2048
+prompt = no
+default_md = sha256
+req_extensions = req_ext
+distinguished_name = dn
+
+[dn]
+CN = rocketchat.learning.designlabs.com
+
+[req_ext]
+subjectAltName = @alt_names
+
+[alt_names]
+DNS.1 = rocketchat.learning.designlabs.com</code></pre>
+  <pre><code># Ubuntu: new key + CSR with SAN, then confirm the SAN is in it
+openssl req -new -newkey rsa:2048 -nodes -keyout rocketchat-san.key -out rocketchat-san.csr -config rocketchat-san.cnf
+openssl req -in rocketchat-san.csr -text -noout | grep -A1 "Subject Alternative Name"
+
+# Windows CA: sign it with the custom web server template
+certreq -submit -attrib "CertificateTemplate:RocketChat-WebServer" rocketchat-san.csr rocketchat-san.cer
+
+# Ubuntu: convert for Nginx and reload
+openssl x509 -in rocketchat-san.cer -out /etc/ssl/rocketchat/rocketchat.crt
+sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code></pre>
+  <p>The template also had to be set to <strong>Supply in the request</strong>, otherwise the CA ignores the names in the CSR. It was my first time running a Windows PKI and Linux certificates together.</p>
+
+  <h3>Changing time zones without breaking Kerberos</h3>
+  <p>Every server was built on Pacific time. Kerberos cares about clock skew, not the time zone, so changing only the zone is safe. I started with the PDC emulator in the forest root, then the other DCs, member servers and clients, and checked time sync and replication afterward:</p>
+  <pre><code>netdom query fsmo
+tzutil /s "Mountain Standard Time"
+w32tm /resync
+w32tm /query /status
+repadmin /replsummary</code></pre>
 
   <h2>Outcome</h2>
   <ul>
@@ -264,6 +324,8 @@ w32tm /resync</code></pre>
   <ul>
     <li><strong>When replication fails, check the firewall early.</strong> Unexpected firewall rules on reused infrastructure were behind the biggest issue of the project.</li>
     <li><strong>Verify before you promote.</strong> Running <code>nslookup</code>, <code>nltest</code> and <code>w32tm</code> first saves hours of troubleshooting a failed DC promotion.</li>
+    <li><strong>Test each layer separately.</strong> DNS resolving a name doesn't prove the ports are open or that authentication works. <code>Test-NetConnection</code> on the specific ports finds the real break faster.</li>
+    <li><strong>Browsers check the SAN, not the CN.</strong> Internal certificates need the server name in the Subject Alternative Name.</li>
     <li><strong>Plan the schedule and stick to it.</strong> Balancing the project with other coursework only worked because of the upfront schedule.</li>
   </ul>
   <!-- NOTE: My review mentioned NTFS permissions as a weak point. If you've done labs on it since, I should add a line here like "Since then I've..." it shows growth in my knowledge/skillset-->
@@ -274,7 +336,7 @@ w32tm /resync</code></pre>
     <span class="tag">pfSense</span><span class="tag">VMware</span><span class="tag">PowerShell</span>
     <span class="tag">Group Policy</span><span class="tag">Fine-Grained Password Policy</span><span class="tag">AppLocker</span>
     <span class="tag">AD CS</span><span class="tag">DFS</span><span class="tag">NTFS Permissions</span>
-    <span class="tag">Docker</span><span class="tag">Rocket.Chat</span><span class="tag">Reverse Proxy</span>
+    <span class="tag">Docker</span><span class="tag">Rocket.Chat</span><span class="tag">Nginx</span><span class="tag">OpenSSL</span>
     <span class="tag">Project Planning</span><span class="tag">MS Project</span>
   </div>
 </article>

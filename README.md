@@ -68,7 +68,6 @@ Tier 1 service desk at Yardstick Technologies (MSP), Edmonton AB. NAIT DMIT Syst
 |---|---|---|
 | Proxmox VE | Bare metal | LXC containers and VMs |
 | Tailscale subnet router | Debian 12 LXC | Remote access to the LAN, no port forwarding. Tested as an exit node, then reverted |
-| Vaultwarden | LXC | Published through a separate Tailscale LXC with `tailscale serve` |
 | Jellyfin | Debian LXC | Dedicated ZFS dataset on mirrored 15K RPM drives |
 | Game servers | Debian | Steam-based dedicated servers |
 | Local AI inference | Raspberry Pi 5 + AI HAT | LM Studio, testing on-prem inference vs. cloud |

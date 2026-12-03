@@ -38,7 +38,7 @@ Tier 1 service desk at Yardstick Technologies (MSP), Edmonton AB. NAIT DMIT Syst
 | Multi-Site AD Enterprise (capstone, solo) | VMware, 3 sites / 3 subnets | Server 2019, AD DS, pfSense, AD CS, DFS-N/DFS-R, GPO, PowerShell, Docker, Rocket.Chat | [capstone](https://xenosdreams-it.github.io/General-Portfolio/projects/capstone.html) |
 | Secure Chat Line | Proxmox VE | Debian 12 LXC, Ubuntu VM, Tailscale, Docker Compose, Rocket.Chat, MongoDB 6 | [secure-chat](https://xenosdreams-it.github.io/General-Portfolio/projects/secure-chat.html) |
 | Proxmox Homelab | Bare-metal Proxmox VE | Debian 12 LXC, Tailscale subnet router, ZFS mirror, Jellyfin | [proxmox-homelab](https://xenosdreams-it.github.io/General-Portfolio/projects/proxmox-homelab.html) |
-| Secure Boot Workstation | Desktop | CachyOS, Windows 11, Limine, sbctl, Btrfs | [secure-boot-workstation](https://xenosdreams-it.github.io/General-Portfolio/projects/secure-boot-workstation.html) |
+| Secure Boot Workstation | Desktop | CachyOS, Windows 11, Limine, sbctl, Btrfs | [secure-dual-boot-workstation](https://xenosdreams-it.github.io/General-Portfolio/projects/secure-dual-boot-workstation.html) |
 | Exchange DAG Recovery | NAIT coursework | Exchange, Failover Clustering, AD, PowerShell | [exchange-dag](https://xenosdreams-it.github.io/General-Portfolio/projects/exchange-dag.html) |
 | Network Security Labs | NAIT coursework | Wireshark, pfSense, Kali, Nmap, OpenVAS | |
 | Server Admin Labs | NAIT coursework | AD, DNS, DHCP, Exchange DAG, SharePoint 2019 farm, RDS, WAC with two-tier PKI, LAMP, Webmin | |

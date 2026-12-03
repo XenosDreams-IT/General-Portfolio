@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Boot Dual-Boot Workstation — Hunter Fennell</title>
+<meta name="description" content="CachyOS and Windows 11 on one SSD with Secure Boot enforced through custom sbctl keys and the Limine bootloader.">
+<style>
+  :root {
+    --bg: #0d0a14;
+    --panel: #15111f;
+    --border: #2a2238;
+    --text: #d7dde4;
+    --muted: #8b96a3;
+    --accent: #a78bfa;
+    --accent2: #c4b5fd;
+    --accent-dim: rgba(167, 139, 250, 0.12);
+    --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 80px 0 56px; border-bottom: 1px solid var(--border); }
+  .prompt { font-family: var(--mono); color: var(--accent2); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.15; margin-bottom: 12px; }
+  .tagline { color: var(--muted); font-size: 18px; max-width: 640px; }
+  .links { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { font-family: var(--mono); font-size: 14px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; color: var(--text); }
+  .btn:hover { border-color: var(--accent2); color: var(--accent2); text-decoration: none; }
+
+  section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+  h2 { font-family: var(--mono); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; }
+  h2::before { content: "## "; color: var(--accent); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 22px; display: flex; flex-direction: column; }
+  .card.feature { grid-column: 1 / -1; }
+  .card h3 { font-size: 18px; margin-bottom: 6px; }
+  .card .kind { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 10px; }
+  .card p { color: var(--muted); font-size: 15px; margin-bottom: 14px; }
+  .card ul { color: var(--muted); font-size: 15px; margin: 0 0 14px 18px; }
+  .card li { margin-bottom: 4px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .readmore { font-family: var(--mono); font-size: 13px; margin-bottom: 14px; }
+  .tag { font-family: var(--mono); font-size: 12px; background: var(--accent-dim); color: var(--accent); padding: 3px 8px; border-radius: 4px; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; }
+  .list-block h3 { font-size: 16px; margin-bottom: 10px; }
+  .list-block ul { list-style: none; color: var(--muted); font-size: 15px; }
+  .list-block li { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .list-block li:last-child { border-bottom: none; }
+  .list-block strong { color: var(--text); font-weight: 600; }
+
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: 13px; font-family: var(--mono); }
+
+  .back { font-family: var(--mono); font-size: 13px; display: inline-block; margin-bottom: 24px; }
+  article { padding: 48px 0 24px; }
+  article h1 { margin-bottom: 8px; }
+  article .kind { font-family: var(--mono); font-size: 13px; color: var(--accent2); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; }
+  article h2 { margin: 56px 0 16px; }
+  article h3 { font-size: 17px; margin: 28px 0 8px; }
+  article p, article li { color: var(--muted); font-size: 16px; }
+  article p { margin-bottom: 14px; }
+  article ul, article ol { margin: 0 0 14px 22px; }
+  article li { margin-bottom: 6px; }
+  article strong { color: var(--text); }
+  code { font-family: var(--mono); font-size: 0.9em; color: var(--accent2); }
+  pre { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; overflow-x: auto; margin: 0 0 16px; }
+  pre code { color: var(--text); font-size: 14px; line-height: 1.7; }
+  .callout { background: var(--accent-dim); border-left: 3px solid var(--accent); border-radius: 6px; padding: 14px 18px; margin: 0 0 16px; }
+  .callout p { margin: 0; color: var(--text); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 28px 0 8px; }
+  .fact { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .fact .num { font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .fact .lbl { font-family: var(--mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .diagram { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 8px 0 16px; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .milestone { border-left: 2px solid var(--border); padding-left: 18px; margin-bottom: 8px; }
+  .milestone h3 { margin-top: 24px; }
+  .milestone h3 span { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-right: 8px; }
+
+  table.spec { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 15px; }
+  table.spec th, table.spec td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--muted); }
+  table.spec th { color: var(--text); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  table.spec td code { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<article>
+  <a class="back" href="../index.html">← Back to projects</a>
+  <div class="kind">Linux · Workstation</div>
+  <h1>Secure Boot Dual-Boot Workstation</h1>
+  <p>CachyOS and Windows 11 sharing one SSD, with Secure Boot left on. Rather than disabling Secure Boot like most Linux dual-boot guides suggest, I enrolled my own signing keys alongside Microsoft's, so both systems boot under enforcement.</p>
+
+  <div class="facts">
+    <div class="fact"><div class="num">2</div><div class="lbl">Operating systems</div></div>
+    <div class="fact"><div class="num">1</div><div class="lbl">Shared drive</div></div>
+    <div class="fact"><div class="num">On</div><div class="lbl">Secure Boot</div></div>
+    <div class="fact"><div class="num">Own</div><div class="lbl">Signing keys</div></div>
+  </div>
+
+  <h2>Hardware</h2>
+  <p>AMD Ryzen 9 9900X3D, 64 GB DDR5-6000, RTX 4070 Ti Super, MSI MPG B650 Edge WiFi. The boot drive is a 2 TB WD SSD, with a separate Kingston NVMe drive for games.</p>
+
+  <h2>Partition Layout</h2>
+  <table class="spec">
+    <tr><th>Partition</th><th>Size</th><th>Type</th><th>Purpose</th></tr>
+    <tr><td><code>sdb1</code></td><td>100 MB</td><td>FAT32</td><td>Windows EFI system partition</td></tr>
+    <tr><td><code>sdb2</code></td><td>~685 GB</td><td>NTFS</td><td>Windows 11</td></tr>
+    <tr><td><code>sdb3</code></td><td>~20 GB</td><td>FAT32</td><td>CachyOS <code>/boot</code> (Limine and kernels)</td></tr>
+    <tr><td><code>sdb4</code></td><td>~1.13 TB</td><td>Btrfs</td><td>CachyOS root</td></tr>
+  </table>
+  <p>The Windows EFI partition is only 100 MB, which is too small to hold Linux kernels and initramfs images for Limine. Instead of resizing the Windows partition, I gave CachyOS its own 20 GB FAT32 <code>/boot</code>. With 64 GB of RAM, I used zram instead of a swap partition.</p>
+
+  <h2>Build</h2>
+
+  <div class="milestone">
+    <h3><span>01</span>Prepare Windows</h3>
+    <ul>
+      <li>Ran <code>chkdsk</code> and <code>sfc /scannow</code>, and checked Event Viewer for disk errors before touching any partitions.</li>
+      <li>Windows Disk Management wouldn't shrink the partition as far as I needed, so I shrank it with GParted from the CachyOS live USB instead.</li>
+    </ul>
+  </div>
+
+  <div class="milestone">
+    <h3><span>02</span>Install CachyOS</h3>
+    <ul>
+      <li>Manual partitioning in the Calamares installer: the new FAT32 <code>/boot</code> and a Btrfs root, leaving the Windows partitions untouched.</li>
+      <li>KDE Plasma desktop, Limine bootloader.</li>
+      <li>Added a Windows Boot Manager entry to <code>limine.conf</code> that chainloads it from the Windows EFI partition by PARTUUID.</li>
+    </ul>
+    <pre><code>/Windows 11
+    protocol: efi_chainload
+    image_path: guid(&lt;sdb1-PARTUUID&gt;):/EFI/Microsoft/Boot/bootmgfw.efi</code></pre>
+    <!-- NOTE: Copy the real Windows entry from my /boot/limine.conf here, the key names differ between Limine versions -->
+  </div>
+
+  <div class="milestone">
+    <h3><span>03</span>Secure Boot with my own keys</h3>
+    <p>On this MSI board, I had to turn off <strong>Provision Factory Default keys</strong> before deleting the Secure Boot variables would persist. With the firmware in Setup Mode, I created and enrolled my own keys with <code>sbctl</code>. Including Microsoft's keys keeps Windows and the GPU's option ROM booting.</p>
+    <pre><code>sudo sbctl status                                     # Setup Mode: Enabled
+sudo sbctl create-keys
+sudo sbctl enroll-keys --microsoft --firmware-builtin
+sudo sbctl verify
+sudo sbctl sign-all
+sudo limine-enroll-config
+sudo limine-update
+# re-enable Secure Boot in firmware, then:
+sudo sbctl status                                     # Secure Boot: Enabled</code></pre>
+    <p><code>sbctl</code> then reported firmware quirk <strong>FQ0001</strong>, a known issue on some MSI boards. Everything on my side was enrolled and signed correctly, but this firmware doesn't fully enforce Secure Boot verification. The documented mitigation is setting the firmware's Image Execution Policy to <em>Deny Execute</em> for option ROMs and media.</p>
+  </div>
+
+  <div class="milestone">
+    <h3><span>04</span>Game storage across both systems</h3>
+    <ul>
+      <li>The existing Windows games drive (NTFS) mounts at <code>/mnt/games</code>, so both systems share one Steam library. <code>nofail</code> keeps CachyOS booting even if the drive has a problem.</li>
+      <li>A separate 1 TB Btrfs partition on the same NVMe drive holds Linux-native Steam games.</li>
+    </ul>
+    <pre><code># /etc/fstab
+UUID=&lt;games-ntfs-uuid&gt;  /mnt/games  ntfs3  nofail,uid=1000,gid=1000,fmask=133,dmask=022  0 0</code></pre>
+    <!-- NOTE: Confirm the filesystem type I used in fstab (ntfs3 vs ntfs-3g) -->
+  </div>
+
+  <h2>Troubleshooting: Rebuilding the Bootloader</h2>
+  <p>My Corsair K100 keyboard stopped responding after the PC woke from sleep, so I had to force a power-off. That had two side effects: it left the NTFS games drive flagged as dirty, and it corrupted the Limine boot configuration, so CachyOS wouldn't boot.</p>
+  <h3>Recovery</h3>
+  <ul>
+    <li>Booted the CachyOS live USB, mounted the Btrfs root and <code>chroot</code>ed into the install.</li>
+    <li>I first mounted the wrong partition as <code>/boot</code>: the 100 MB Windows EFI partition instead of the 20 GB CachyOS one. Rebuilding the boot files failed with "no space left on device", which is what gave it away. After checking with <code>lsblk</code> I remounted the correct partition, recreated <code>/boot</code> and reinstalled Limine.</li>
+  </ul>
+  <h3>Root cause</h3>
+  <p>USB autosuspend was putting the keyboard to sleep and it never woke back up. I disabled it with a kernel parameter in Limine's config and rebuilt the boot entries:</p>
+  <pre><code># /etc/default/limine
+KERNEL_CMDLINE[default]+=" usbcore.autosuspend=-1"
+
+sudo limine-mkinitcpio
+sudo limine-update</code></pre>
+  <div class="callout"><p>The forced shutdown was the symptom. The real fault was USB power management, and fixing that is what stopped it from happening again.</p></div>
+
+  <h2>Planning for Firmware Updates</h2>
+  <p>MSI BIOS updates usually reset Secure Boot to the factory keys and can clear the boot entries. Before considering one, I worked out how to make it recoverable:</p>
+  <ul>
+    <li>My keys are stored in <code>/var/lib/sbctl/keys</code>, so re-enrolling them takes one command: <code>sbctl enroll-keys -m</code>.</li>
+    <li>A signed fallback loader at <code>/boot/EFI/BOOT/BOOTX64.EFI</code> lets the firmware find Limine even if its boot entry is wiped.</li>
+    <li>Disabling Secure Boot before the update means nothing gets blocked on the first boot afterward.</li>
+  </ul>
+  <p>The performance gain on offer was small, so I decided to stay on my current BIOS rather than risk another bootloader rebuild.</p>
+
+  <h2>Lessons Learned</h2>
+  <ul>
+    <li><strong>Check which partition is mounted before writing to it.</strong> <code>lsblk -f</code> first, every time.</li>
+    <li><strong>Find the root cause.</strong> Fixing the bootloader alone would have left the keyboard bug ready to break it again.</li>
+    <li><strong>Plan the rollback before the change.</strong> Knowing where the keys live and keeping a fallback loader turns a firmware update into a routine job.</li>
+  </ul>
+
+  <h2>Skills Used</h2>
+  <div class="tags">
+    <span class="tag">CachyOS</span><span class="tag">Arch Linux</span><span class="tag">Windows 11</span><span class="tag">UEFI</span><span class="tag">Secure Boot</span><span class="tag">sbctl</span><span class="tag">Limine</span><span class="tag">Btrfs</span><span class="tag">GParted</span><span class="tag">fstab</span><span class="tag">chroot recovery</span>
+  </div>
+
+</article>
+</div>
+
+<footer>
+  <div class="wrap">Edmonton, AB · Built by hand, hosted on GitHub Pages</div>
+</footer>
+</body>
+</html>

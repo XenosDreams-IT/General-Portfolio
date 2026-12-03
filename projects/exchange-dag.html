@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exchange DAG: Recovering From a Bad Rollback — Hunter Fennell</title>
+<meta name="description" content="Recovering a three-server Exchange DAG lab after a VM snapshot rollback left Exchange, Active Directory and Failover Clustering out of sync.">
+<style>
+  :root {
+    --bg: #0d0a14;
+    --panel: #15111f;
+    --border: #2a2238;
+    --text: #d7dde4;
+    --muted: #8b96a3;
+    --accent: #a78bfa;
+    --accent2: #c4b5fd;
+    --accent-dim: rgba(167, 139, 250, 0.12);
+    --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 80px 0 56px; border-bottom: 1px solid var(--border); }
+  .prompt { font-family: var(--mono); color: var(--accent2); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.15; margin-bottom: 12px; }
+  .tagline { color: var(--muted); font-size: 18px; max-width: 640px; }
+  .links { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { font-family: var(--mono); font-size: 14px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; color: var(--text); }
+  .btn:hover { border-color: var(--accent2); color: var(--accent2); text-decoration: none; }
+
+  section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+  h2 { font-family: var(--mono); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; }
+  h2::before { content: "## "; color: var(--accent); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 22px; display: flex; flex-direction: column; }
+  .card.feature { grid-column: 1 / -1; }
+  .card h3 { font-size: 18px; margin-bottom: 6px; }
+  .card .kind { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 10px; }
+  .card p { color: var(--muted); font-size: 15px; margin-bottom: 14px; }
+  .card ul { color: var(--muted); font-size: 15px; margin: 0 0 14px 18px; }
+  .card li { margin-bottom: 4px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .readmore { font-family: var(--mono); font-size: 13px; margin-bottom: 14px; }
+  .tag { font-family: var(--mono); font-size: 12px; background: var(--accent-dim); color: var(--accent); padding: 3px 8px; border-radius: 4px; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; }
+  .list-block h3 { font-size: 16px; margin-bottom: 10px; }
+  .list-block ul { list-style: none; color: var(--muted); font-size: 15px; }
+  .list-block li { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .list-block li:last-child { border-bottom: none; }
+  .list-block strong { color: var(--text); font-weight: 600; }
+
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: 13px; font-family: var(--mono); }
+
+  .back { font-family: var(--mono); font-size: 13px; display: inline-block; margin-bottom: 24px; }
+  article { padding: 48px 0 24px; }
+  article h1 { margin-bottom: 8px; }
+  article .kind { font-family: var(--mono); font-size: 13px; color: var(--accent2); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; }
+  article h2 { margin: 56px 0 16px; }
+  article h3 { font-size: 17px; margin: 28px 0 8px; }
+  article p, article li { color: var(--muted); font-size: 16px; }
+  article p { margin-bottom: 14px; }
+  article ul, article ol { margin: 0 0 14px 22px; }
+  article li { margin-bottom: 6px; }
+  article strong { color: var(--text); }
+  code { font-family: var(--mono); font-size: 0.9em; color: var(--accent2); }
+  pre { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; overflow-x: auto; margin: 0 0 16px; }
+  pre code { color: var(--text); font-size: 14px; line-height: 1.7; }
+  .callout { background: var(--accent-dim); border-left: 3px solid var(--accent); border-radius: 6px; padding: 14px 18px; margin: 0 0 16px; }
+  .callout p { margin: 0; color: var(--text); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 28px 0 8px; }
+  .fact { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .fact .num { font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .fact .lbl { font-family: var(--mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .diagram { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 8px 0 16px; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .milestone { border-left: 2px solid var(--border); padding-left: 18px; margin-bottom: 8px; }
+  .milestone h3 { margin-top: 24px; }
+  .milestone h3 span { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-right: 8px; }
+
+  table.spec { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 15px; }
+  table.spec th, table.spec td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--muted); }
+  table.spec th { color: var(--text); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  table.spec td code { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<article>
+  <a class="back" href="../index.html">← Back to projects</a>
+  <div class="kind">Coursework · Exchange Server</div>
+  <h1>Exchange DAG: Recovering From a Bad Rollback</h1>
+  <p>A lab build of a three-server Exchange database availability group (DAG) that went sideways when a VM snapshot rollback left Exchange, Active Directory and Windows Failover Clustering disagreeing about which servers were members. This write-up is about how I worked through it, one layer at a time.</p>
+
+  <div class="facts">
+    <div class="fact"><div class="num">3</div><div class="lbl">Mailbox servers</div></div>
+    <div class="fact"><div class="num">1</div><div class="lbl">DAG</div></div>
+    <div class="fact"><div class="num">6</div><div class="lbl">Separate faults</div></div>
+  </div>
+
+  <h2>The Setup</h2>
+  <p>The lab domain was <code>ENRON.COM</code>. Two new mailbox servers, <code>FENNELL2</code> and <code>FENNELL3</code>, were cloned from the existing <code>FENNELL</code> mailbox server, joined to the domain and given Exchange. All three then joined a DAG, with a copy of the same mailbox database on each, so the database could fail over automatically if a server went down.</p>
+
+  <h2>Troubleshooting</h2>
+
+  <h3>1. A clone that couldn't find the domain</h3>
+  <p><code>FENNELL2</code> joined the domain, but <code>FENNELL3</code> failed with "could not contact an Active Directory Domain Controller". The error named the SRV record lookup, which pointed to DNS. Comparing the two adapters showed <code>FENNELL3</code> on <code>172.25.x.x</code> instead of <code>172.24.x.x</code>, with its gateway and DNS on the same wrong subnet. One wrong octet. After correcting all three, I confirmed the DC was findable before trying again:</p>
+  <pre><code>ipconfig /flushdns
+nslookup -type=srv _ldap._tcp.dc._msdcs.ENRON.COM</code></pre>
+
+  <h3>2. DAG creation: missing clustering and a bad witness</h3>
+  <p>Creating the DAG returned two separate errors:</p>
+  <ul>
+    <li><strong>"Windows Failover Clustering isn't installed"</strong> on one member. Exchange is supposed to add the feature itself, but it hadn't, so I installed it on every member and rebooted.</li>
+    <li><strong>"Witness server network name wasn't found."</strong> I had typed a full UNC path into the witness server field. The witness needs a server name plus a directory, and the <code>Exchange Trusted Subsystem</code> group needs admin rights on that server.</li>
+  </ul>
+  <pre><code>Install-WindowsFeature Failover-Clustering, RSAT-Clustering -IncludeManagementTools</code></pre>
+
+  <h3>3. The rollback</h3>
+  <p>Partway through, one VM became corrupted, so I rolled it back to a snapshot. That turned out to be the real problem for everything that followed. Exchange keeps most of its configuration in Active Directory, not on the server itself. After the rollback, AD and the restored VM disagreed: a normal Exchange install now said the server already existed and pointed me to <code>Setup.exe /Mode:RecoverServer</code> instead. Microsoft doesn't support reverting Exchange VMs from snapshots for exactly this reason.</p>
+
+  <h3>4. OWA broken on the server that wasn't touched</h3>
+  <p>Next, <code>localhost/owa</code> stopped working on <code>FENNELL</code>, the server I hadn't rolled back. The sign-in page loaded fine, but signing in returned a 500 <code>ServerLocatorError</code>. The logs showed <code>FENNELL</code> trying to hand the session off to <code>FENNELL2</code> and <code>FENNELL3</code> over <code>net.tcp</code> port 64337, and failing. OWA itself was fine. It was still routing to back-end servers whose state had been broken by the rollback.</p>
+  <p>Along the way, Server Manager also began failing against the new servers, because the response packet was larger than WinRM's default envelope size. That one had a simple fix:</p>
+  <pre><code>Set-WSManInstance -ResourceURI winrm/config -ValueSet @{MaxEnvelopeSizekb="8192"}
+Restart-Service WinRM</code></pre>
+
+  <h3>5. The cluster and the DAG disagreed</h3>
+  <p>Adding the servers back kept failing in both directions. Adding them to the DAG said they were already in the cluster, and adding database copies said they weren't DAG members. Checking each layer separately showed why: Windows Failover Clustering listed all three nodes, but the Exchange DAG object only listed <code>FENNELL</code>.</p>
+  <pre><code>Get-ClusterNode | Format-Table Name,State
+Get-DatabaseAvailabilityGroup -Status | Format-List Servers,OperationalServers</code></pre>
+  <p>The fix was to remove the half-joined nodes from the cluster first, so Exchange could add them back cleanly:</p>
+  <pre><code># on FENNELL2 and FENNELL3
+Stop-Service ClusSvc -Force
+# on FENNELL
+Remove-ClusterNode -Name FENNELL2 -Force
+Remove-ClusterNode -Name FENNELL3 -Force</code></pre>
+
+  <h3>6. "Access is denied" that wasn't about access</h3>
+  <p>Creating the database copies then failed with <code>0x80070005 E_ACCESSDENIED</code> from remote WMI. I checked every permission path: <code>Exchange Trusted Subsystem</code> and my Exchange admin account in local Administrators, admin shares, WinRM, remote CIM, the secure channel and the Exchange services. All of them worked. Enabling the WMI firewall rules didn't change anything either, which ruled out a plain permissions problem.</p>
+  <p>The breakthrough was splitting the operation in two. Creating the copy with seeding postponed <strong>worked</strong>:</p>
+  <pre><code>Add-MailboxDatabaseCopy -Identity &lt;Database&gt; -MailboxServer FENNELL2 -SeedingPostponed</code></pre>
+  <p>That proved DAG membership and the copy object were fine, and the failure was in <strong>seeding</strong> from <code>FENNELL</code>. It pointed to damage on <code>FENNELL</code> itself rather than on the new servers. On my instructor's suggestion, I repaired the Windows image and system files on <code>FENNELL</code>:</p>
+  <pre><code>DISM /Online /Cleanup-Image /RestoreHealth
+sfc /scannow</code></pre>
+  <!-- NOTE: Add how it ended: did seeding work after DISM/SFC, did I need RecoverServer, did the failover test pass? -->
+
+  <h2>Lessons Learned</h2>
+  <ul>
+    <li><strong>Don't roll back Exchange servers from snapshots.</strong> Exchange state lives in Active Directory, so a VM rollback creates a mismatch that's much harder to fix than the original problem. Use <code>RecoverServer</code> instead.</li>
+    <li><strong>Check each layer separately.</strong> Cluster membership, DAG membership and database copies are three different states. Comparing them side by side is what showed where the break was.</li>
+    <li><strong>Split a failing operation into its parts.</strong> <code>-SeedingPostponed</code> separated "create the copy" from "seed the copy" and showed which half was broken.</li>
+    <li><strong>An access-denied error isn't always about permissions.</strong> Once every permission path checked out, the error was a symptom of a damaged server.</li>
+  </ul>
+
+  <h2>Skills Used</h2>
+  <div class="tags">
+    <span class="tag">Exchange Server</span><span class="tag">Database Availability Groups</span><span class="tag">Failover Clustering</span><span class="tag">Active Directory</span><span class="tag">PowerShell</span><span class="tag">WinRM / WMI</span><span class="tag">DISM / SFC</span><span class="tag">VMware</span><span class="tag">Troubleshooting</span>
+  </div>
+
+</article>
+</div>
+
+<footer>
+  <div class="wrap">Edmonton, AB · Built by hand, hosted on GitHub Pages</div>
+</footer>
+</body>
+</html>

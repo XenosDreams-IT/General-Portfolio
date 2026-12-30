@@ -42,6 +42,7 @@ scan-results/
 reports/
 
 # Logs and scratch
+CrashReport_*.txt
 *.log
 logs/
 scratch/

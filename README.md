@@ -75,7 +75,7 @@ Tier 1 service desk at Yardstick Technologies (MSP), Edmonton AB. NAIT DMIT Syst
 
 ## Scripts
 
-PowerShell and Bash admin menu scripts from coursework: [scripts/](scripts/README.md)
+PowerShell and Bash scripts: Windows crash diagnostics, plus admin menu scripts from coursework: [scripts/](scripts/README.md)
 
 ## Skills
 

@@ -1,0 +1,128 @@
+/* Shared style for every project write-up. Colours and fonts match index.html, change them in both places */
+/* Kode Mono is for titles, Chakra Petch for smaller headings, Barlow for reading */
+@font-face { font-family: "Kode Mono"; font-weight: 400; font-display: swap; src: url("../fonts/kode-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 500; font-display: swap; src: url("../fonts/chakra-petch-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("../fonts/barlow-latin-400-normal.woff2") format("woff2"); }
+/* Change a colour here and all five write-ups update */
+:root {
+  --bg: #0f0b17;
+  --deep: #09070e;
+  --raise: #1b1528;
+  --line: #372c4d;
+  --text: #ece8f3;
+  --body: #cdc6da;
+  --muted: #b3abc2;
+  --accent: #a78bfa;
+  --link: #c9b8ff;
+  --title: "Kode Mono", ui-monospace, Consolas, monospace;
+  --head: "Chakra Petch", system-ui, sans-serif;
+  --sans: "Barlow", system-ui, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--body); font-family: var(--sans); font-size: 18px; line-height: 1.6; }
+a { color: var(--link); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 28px; }
+h1, h2 { font-family: var(--title); font-weight: 400; line-height: 1.15; color: var(--text); }
+h3, th, nav, .key strong { font-family: var(--head); font-weight: 500; line-height: 1.25; color: var(--text); }
+strong { font-weight: 400; color: #fff; }
+code, pre { font-family: var(--mono); font-size: 0.86em; }
+code { color: var(--link); overflow-wrap: anywhere; }
+
+/* Top of the page */
+.top { background: var(--deep); }
+.top nav { display: flex; flex-wrap: wrap; gap: 6px 28px; padding: 22px 0; }
+.top nav a { color: var(--text); text-decoration: none; }
+.top nav a:hover { color: var(--link); text-decoration: underline; }
+.top nav .out { margin-left: auto; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 40px 64px; align-items: center; padding: 48px 0 72px; }
+.hero.wide { grid-template-columns: minmax(0, 1fr); }
+.hero.wide .intro { max-width: 720px; }
+h1 { font-size: clamp(34px, 4.3vw, 52px); margin-bottom: 22px; }
+.intro p { font-size: 20px; color: var(--text); }
+.intro .kind { font-size: 17px; color: var(--muted); margin-top: 16px; }
+figcaption { color: var(--muted); font-size: 16px; margin-top: 16px; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--sans); fill: var(--muted); font-size: 16px; }
+svg .t { font-family: var(--head); font-weight: 500; fill: var(--text); font-size: 18px; }
+svg .on { fill: #120c1f; }
+
+/* Contents menu beside the write-up */
+.page { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 72px; padding-top: 72px; padding-bottom: 72px; }
+.contents { position: sticky; top: 32px; align-self: start; max-height: calc(100vh - 64px); overflow-y: auto; font-size: 16px; line-height: 1.35; }
+.contents ul { list-style: none; }
+.contents > ul > li { margin-bottom: 12px; }
+.contents a { color: var(--text); text-decoration: none; }
+.contents li li { margin-top: 7px; padding-left: 14px; }
+.contents li li a { color: var(--muted); }
+.contents a:hover { color: var(--link); text-decoration: underline; }
+
+/* The write-up itself */
+article h2 { font-size: 34px; margin: 76px 0 20px; scroll-margin-top: 24px; }
+article > h2:first-child { margin-top: 0; }
+article h3 { font-size: 23px; margin: 44px 0 12px; scroll-margin-top: 24px; }
+article h2 + h3, article h2 + .milestone h3 { margin-top: 0; }
+article h3 code { font-size: 0.92em; color: inherit; }
+article p { margin-bottom: 16px; max-width: 44em; }
+article ul { margin: 0 0 18px 20px; max-width: 43em; }
+article li { margin-bottom: 9px; }
+article li::marker { color: var(--accent); }
+article pre { background: var(--deep); padding: 16px 20px; margin: 0 0 20px; overflow-x: auto; line-height: 1.65; }
+article pre code { color: var(--text); font-size: 14.5px; overflow-wrap: normal; }
+/* The highlighted box, use it once per section at most or it stops standing out */
+.callout { background: var(--raise); padding: 16px 20px; margin-bottom: 20px; }
+.callout p { margin: 0; color: var(--text); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 13px 16px 13px 0; border-bottom: 1px solid var(--line); }
+thead th, .spec tr:first-child th { color: var(--muted); font-size: 16px; vertical-align: bottom; }
+.hero td { color: var(--text); }
+.hero td.bad { color: var(--accent); }
+/* Tables inside a write-up */
+.spec { margin-bottom: 20px; } .spec td:nth-child(2) { white-space: nowrap; }
+/* Partition bar on the dual-boot page */
+.bar { display: flex; height: 110px; gap: 3px; }
+.bar div { min-width: 5px; }
+.win { background: #4d4468; } .lin { background: var(--accent); }
+.key { display: grid; grid-template-columns: 37.2% 1fr auto; margin-top: 12px; font-size: 16px; color: var(--muted); }
+.key strong { display: block; }
+.key div:last-child { text-align: right; }
+
+/* Bottom of the page */
+footer { background: var(--deep); padding: 40px 0 48px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 28px; color: var(--muted); }
+footer .next { margin-left: auto; }
+
+/* Diagram animations: loop while on screen, paused when not (see writeup.js) */
+.pulse { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 14 300; stroke-dashoffset: 15; opacity: 0; }
+.pulse.second { stroke-width: 2; }
+.playing .pulse { animation: travel 2.6s infinite linear; }
+.playing .pulse.second { animation-name: travel-late; }
+.playing .cross { animation: blocked 2.6s infinite; }
+.offscreen * { animation-play-state: paused !important; }
+@keyframes travel { 0% { opacity: 1; stroke-dashoffset: 15; } 45% { opacity: 1; stroke-dashoffset: -100; } 46%, 100% { opacity: 0; stroke-dashoffset: -100; } }
+@keyframes travel-late { 0%, 45% { opacity: 0; stroke-dashoffset: 15; } 46% { opacity: 1; stroke-dashoffset: 15; } 90% { opacity: 1; stroke-dashoffset: -100; } 91%, 100% { opacity: 0; stroke-dashoffset: -100; } }
+@keyframes blocked { 0%, 40% { stroke: var(--accent); } 48%, 65% { stroke: #fff; } 90%, 100% { stroke: var(--accent); } }
+
+/* Phones and small windows: one column, and the contents menu moves above the write-up */
+@media (max-width: 900px) {
+  body { font-size: 17px; }
+  .wrap { padding-left: 20px; padding-right: 20px; }
+  .top nav .out, footer .next { margin-left: 0; }
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 28px 0 52px; }
+  .intro p { font-size: 19px; }
+  .page { grid-template-columns: minmax(0, 1fr); gap: 44px; padding-top: 36px; }
+  .contents { position: static; max-height: none; border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+  .contents > ul { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+  .contents > ul > li { margin: 0; }
+  .contents ul ul { display: none; }
+  .contents a { color: var(--link); text-decoration: underline; }
+  article h2 { font-size: 27px; margin-top: 56px; }
+  article h3 { font-size: 21px; }
+  article pre { padding: 14px 16px; }
+  .spec { font-size: 15px; }
+  .spec th, .spec td { padding-right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

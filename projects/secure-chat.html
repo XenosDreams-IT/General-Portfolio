@@ -3,108 +3,66 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Secure Chat Line: Rocket.Chat over Tailscale — Hunter Fennell</title>
+<title>Secure chat line for reporters | Hunter Fennell</title>
 <meta name="description" content="A self-hosted, domainless Rocket.Chat deployment reachable only over Tailscale subnet routing, designed as a secure chat line for reporters abroad.">
-<style>
-  :root {
-    --bg: #0d0a14;
-    --panel: #15111f;
-    --border: #2a2238;
-    --text: #d7dde4;
-    --muted: #8b96a3;
-    --accent: #a78bfa;
-    --accent2: #c4b5fd;
-    --accent-dim: rgba(167, 139, 250, 0.12);
-    --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Consolas, monospace;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
-
-  header { padding: 80px 0 56px; border-bottom: 1px solid var(--border); }
-  .prompt { font-family: var(--mono); color: var(--accent2); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; }
-  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.15; margin-bottom: 12px; }
-  .tagline { color: var(--muted); font-size: 18px; max-width: 640px; }
-  .links { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn { font-family: var(--mono); font-size: 14px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; color: var(--text); }
-  .btn:hover { border-color: var(--accent2); color: var(--accent2); text-decoration: none; }
-
-  section { padding: 56px 0; border-bottom: 1px solid var(--border); }
-  h2 { font-family: var(--mono); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; }
-  h2::before { content: "## "; color: var(--accent); }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 22px; display: flex; flex-direction: column; }
-  .card.feature { grid-column: 1 / -1; }
-  .card h3 { font-size: 18px; margin-bottom: 6px; }
-  .card .kind { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 10px; }
-  .card p { color: var(--muted); font-size: 15px; margin-bottom: 14px; }
-  .card ul { color: var(--muted); font-size: 15px; margin: 0 0 14px 18px; }
-  .card li { margin-bottom: 4px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
-  .readmore { font-family: var(--mono); font-size: 13px; margin-bottom: 14px; }
-  .tag { font-family: var(--mono); font-size: 12px; background: var(--accent-dim); color: var(--accent); padding: 3px 8px; border-radius: 4px; }
-
-  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; }
-  .list-block h3 { font-size: 16px; margin-bottom: 10px; }
-  .list-block ul { list-style: none; color: var(--muted); font-size: 15px; }
-  .list-block li { padding: 6px 0; border-bottom: 1px dashed var(--border); }
-  .list-block li:last-child { border-bottom: none; }
-  .list-block strong { color: var(--text); font-weight: 600; }
-
-  footer { padding: 32px 0 48px; color: var(--muted); font-size: 13px; font-family: var(--mono); }
-
-  .back { font-family: var(--mono); font-size: 13px; display: inline-block; margin-bottom: 24px; }
-  article { padding: 48px 0 24px; }
-  article h1 { margin-bottom: 8px; }
-  article .kind { font-family: var(--mono); font-size: 13px; color: var(--accent2); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; }
-  article h2 { margin: 56px 0 16px; }
-  article h3 { font-size: 17px; margin: 28px 0 8px; }
-  article p, article li { color: var(--muted); font-size: 16px; }
-  article p { margin-bottom: 14px; }
-  article ul, article ol { margin: 0 0 14px 22px; }
-  article li { margin-bottom: 6px; }
-  article strong { color: var(--text); }
-  code { font-family: var(--mono); font-size: 0.9em; color: var(--accent2); }
-  pre { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; overflow-x: auto; margin: 0 0 16px; }
-  pre code { color: var(--text); font-size: 14px; line-height: 1.7; }
-  .callout { background: var(--accent-dim); border-left: 3px solid var(--accent); border-radius: 6px; padding: 14px 18px; margin: 0 0 16px; }
-  .callout p { margin: 0; color: var(--text); }
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 28px 0 8px; }
-  .fact { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
-  .fact .num { font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.2; }
-  .fact .lbl { font-family: var(--mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-  .diagram { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 8px 0 16px; }
-  .diagram svg { width: 100%; height: auto; display: block; }
-  .milestone { border-left: 2px solid var(--border); padding-left: 18px; margin-bottom: 8px; }
-  .milestone h3 { margin-top: 24px; }
-  .milestone h3 span { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-right: 8px; }
-</style>
+<!-- Colours, fonts and layout for all the write-ups are in this one file -->
+<link rel="stylesheet" href="writeup.css">
 </head>
 <body>
 
-<div class="wrap">
-<article>
-  <a class="back" href="../index.html">← Back to projects</a>
-  <div class="kind">Open Source Course · Group Project</div>
-  <h1>Secure Chat Line: Rocket.Chat over Tailscale</h1>
-  <p>A self-hosted, domainless chat platform reachable only through an encrypted Tailscale network, designed for reporters working abroad who need a private line back to their newsroom.</p>
-
-  <div class="facts">
-    <div class="fact"><div class="num">0</div><div class="lbl">Internet-facing ports</div></div>
-    <div class="fact"><div class="num">100%</div><div class="lbl">Self-hosted</div></div>
-    <div class="fact"><div class="num">WireGuard</div><div class="lbl">Encryption</div></div>
-    <div class="fact"><div class="num">No AD</div><div class="lbl">Domainless</div></div>
+<!-- Top of the page: menu, title and intro, then the visual for this project -->
+<div class="top">
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a href="../index.html">Hunter Fennell</a><a href="../index.html#projects">All projects</a>
+      <a class="out" href="https://www.linkedin.com/in/hunter-fennell-64242026a" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/XenosDreams-IT/General-Portfolio/tree/main/scripts" target="_blank" rel="noopener">Scripts</a>
+    </nav>
+    <header class="hero">
+      <div class="intro">
+        <h1>Secure chat line for reporters</h1>
+        <p>A self-hosted, domainless chat platform reachable only through an encrypted Tailscale network, designed for reporters working abroad who need a private line back to their newsroom.</p>
+        <p class="kind">Open source course, group project</p>
+      </div>
+      <figure>
+        <!-- Traffic path: reporter gets through Tailscale, the public internet doesn't. data-play is what makes it animate -->
+        <svg data-play viewBox="0 0 520 232" role="img" aria-label="A reporter's device connects through Tailscale to a subnet router, a Debian container, which passes traffic to Rocket.Chat on an Ubuntu VM. A connection from the public internet is blocked because no ports are open.">
+          <path d="M150 48 H185" style="stroke:var(--accent);stroke-width:3"/><path d="M335 48 H370" style="stroke:var(--accent);stroke-width:1.5"/>
+          <rect x="0" y="0" width="150" height="96" style="fill:var(--raise)"/><text class="t" x="75" y="32" text-anchor="middle">Reporter</text><text x="75" y="56" text-anchor="middle">laptop or phone</text><text x="75" y="78" text-anchor="middle">no domain join</text><rect x="185" y="0" width="150" height="96" style="fill:var(--accent)"/><text class="t on" x="260" y="32" text-anchor="middle">Subnet router</text><text class="on" x="260" y="56" text-anchor="middle">Tailscale</text><text class="on" x="260" y="78" text-anchor="middle">Debian LXC</text><rect x="370" y="0" width="150" height="96" style="fill:var(--raise)"/><text class="t" x="445" y="32" text-anchor="middle">Rocket.Chat</text><text x="445" y="56" text-anchor="middle">Ubuntu VM</text><text x="445" y="78" text-anchor="middle">Docker, MongoDB</text>
+          <rect x="1" y="160" width="149" height="58" style="fill:none;stroke:var(--line);stroke-width:1.5"/><text x="75" y="195" text-anchor="middle">Public internet</text>
+          <path d="M150 189 H425" style="stroke:var(--accent);stroke-width:1.5;stroke-dasharray:6 5"/><text x="290" y="178" text-anchor="middle">no open ports</text>
+          <path class="cross" d="M437 181 L453 197 M453 181 L437 197" stroke="#a78bfa" stroke-width="3"/>
+          <path class="pulse" pathLength="100" d="M153 189 H424"/><path class="pulse" pathLength="100" d="M152 48 H183"/><path class="pulse second" pathLength="100" d="M337 48 H368"/>
+        </svg>
+        <figcaption>WireGuard encrypts everything from the reporter to the router. The last hop to Rocket.Chat is on the local network.</figcaption>
+      </figure>
+    </header>
   </div>
+</div>
 
-  <h2>The Brief</h2>
+<div class="wrap page">
+  <!-- Contents menu down the side. Each link has to match the id on a heading below, so a new section needs a line here too -->
+  <nav class="contents" aria-label="On this page">
+    <ul>
+      <li><a href="#the-brief">The Brief</a></li>
+      <li><a href="#the-problem">The Problem</a></li>
+      <li><a href="#the-solution">The Solution</a></li>
+      <li><a href="#build">Build</a><ul><li><a href="#proxmox-host-networking">Proxmox host networking</a></li><li><a href="#tailscale-subnet-router-debian-lxc">Tailscale subnet router (Debian LXC)</a></li><li><a href="#rocket-chat-in-docker">Rocket.Chat in Docker</a></li><li><a href="#client-access">Client access</a></li></ul></li>
+      <li><a href="#troubleshooting">Troubleshooting</a><ul><li><a href="#tailscale-up-couldn-t-reach-the">tailscale up couldn't reach the daemon</a></li><li><a href="#subnet-route-not-showing-after-a">Subnet route not showing after a reset</a></li><li><a href="#docker-vs-lxc-containers">Docker vs. LXC containers</a></li></ul></li>
+      <li><a href="#why-tailscale">Why Tailscale</a></li>
+      <li><a href="#what-i-d-improve">What I'd Improve</a></li>
+      <li><a href="#tools">Tools and skills</a></li>
+    </ul>
+  </nav>
+  <!-- The write-up itself -->
+  <article>
+  <!-- What the course asked for and which part I did -->
+  <h2 id="the-brief">The Brief</h2>
   <p>The course challenge was to pick a product, open source or otherwise, define a real-world problem it could solve, then design and implement the solution.</p>
   <p>I wrote the project synopsis and designed and built the infrastructure on my own Proxmox server at home, taking it from idea to a working demo.</p>
 
-  <h2>The Problem</h2>
+  <!-- The use case, this is what every design choice points back to -->
+  <h2 id="the-problem">The Problem</h2>
   <p>Reporters working in foreign countries may need to reach their newsroom over networks they can't trust, like hotel Wi-Fi, local ISPs or monitored connections. Public chat apps put their conversations on someone else's servers. A chat server exposed to the internet becomes a target.</p>
   <p>They needed a chat line that:</p>
   <ul>
@@ -115,48 +73,17 @@
     <li><strong>Is simple to use:</strong> install one app, sign in, chat.</li>
   </ul>
 
-  <h2>The Solution</h2>
-  <div class="diagram">
-<svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reporter devices connect through an encrypted Tailscale network to a subnet router, which gives access to a private subnet running Rocket.Chat in Docker. No ports are open to the internet.">
-  <text x="20" y="28" style="fill:var(--accent2);font-family:var(--mono);font-size:12px;letter-spacing:0.12em">ARCHITECTURE</text>
-
-  <rect x="20" y="60" width="170" height="150" rx="8" style="fill:var(--bg);stroke:var(--border);stroke-width:1.5"/>
-  <text x="105" y="88" text-anchor="middle" style="fill:var(--text);font-family:var(--sans);font-size:15px;font-weight:700">Reporters</text>
-  <text x="105" y="110" text-anchor="middle" style="fill:var(--muted);font-family:var(--sans);font-size:12px">Laptops &amp; phones</text>
-  <text x="105" y="128" text-anchor="middle" style="fill:var(--muted);font-family:var(--sans);font-size:12px">anywhere in the world</text>
-  <text x="105" y="160" text-anchor="middle" style="fill:var(--accent);font-family:var(--mono);font-size:11px">Tailscale client</text>
-  <text x="105" y="178" text-anchor="middle" style="fill:var(--muted);font-family:var(--mono);font-size:11px">no domain join</text>
-
-  <line x1="190" y1="135" x2="280" y2="135" style="stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 4"/>
-  <text x="235" y="125" text-anchor="middle" style="fill:var(--muted);font-family:var(--mono);font-size:10px">WireGuard</text>
-
-  <rect x="280" y="60" width="170" height="150" rx="8" style="fill:var(--bg);stroke:var(--accent);stroke-width:1.5"/>
-  <text x="365" y="88" text-anchor="middle" style="fill:var(--text);font-family:var(--sans);font-size:15px;font-weight:700">Subnet router</text>
-  <text x="365" y="110" text-anchor="middle" style="fill:var(--muted);font-family:var(--sans);font-size:12px">Debian LXC on Proxmox</text>
-  <text x="365" y="128" text-anchor="middle" style="fill:var(--muted);font-family:var(--sans);font-size:12px">advertises the LAN</text>
-  <text x="365" y="160" text-anchor="middle" style="fill:var(--accent);font-family:var(--mono);font-size:11px">--advertise-routes</text>
-
-  <line x1="450" y1="135" x2="530" y2="135" style="stroke:var(--accent);stroke-width:1.5"/>
-  <text x="490" y="125" text-anchor="middle" style="fill:var(--muted);font-family:var(--mono);font-size:10px">LAN</text>
-
-  <rect x="530" y="60" width="170" height="150" rx="8" style="fill:var(--bg);stroke:var(--accent);stroke-width:1.5"/>
-  <text x="615" y="88" text-anchor="middle" style="fill:var(--text);font-family:var(--sans);font-size:15px;font-weight:700">Rocket.Chat</text>
-  <text x="615" y="110" text-anchor="middle" style="fill:var(--muted);font-family:var(--sans);font-size:12px">Ubuntu VM on Proxmox</text>
-  <text x="615" y="128" text-anchor="middle" style="fill:var(--muted);font-family:var(--sans);font-size:12px">Docker + MongoDB</text>
-  <text x="615" y="160" text-anchor="middle" style="fill:var(--accent);font-family:var(--mono);font-size:11px">no Tailscale install</text>
-
-  <rect x="20" y="236" width="680" height="44" rx="8" style="fill:var(--accent-dim);stroke:none"/>
-  <text x="360" y="263" text-anchor="middle" style="fill:var(--text);font-family:var(--mono);font-size:12px">Public internet: 0 inbound ports open. Nothing to scan, nothing to attack.</text>
-</svg>
-</div>
+  <!-- How the pieces fit together -->
+  <h2 id="the-solution">The Solution</h2>
   <p><strong>Rocket.Chat</strong> provides the chat platform: open source and self-hosted, with web, desktop and mobile apps. <strong>Tailscale</strong> provides the secure transport. Each device gets its own WireGuard keys and connects into a private network (a <em>tailnet</em>). A <strong>subnet router</strong> gives those devices access to the private subnet where Rocket.Chat runs.</p>
   <p>The server is never exposed. Reporters reach it only after their device is authorized into the tailnet. If a laptop or phone is lost or seized, that device can be removed from the tailnet immediately, cutting off its access.</p>
 
-  <h2>Build</h2>
+  <!-- Server side first, then how a reporter connects -->
+  <h2 id="build">Build</h2>
   <p>Everything runs on a bare-metal <strong>Proxmox VE</strong> host. Each role gets its own lightweight container or VM, so it can be rebuilt without touching the others.</p>
 
   <div class="milestone">
-    <h3><span>01</span>Proxmox host networking</h3>
+    <h3 id="proxmox-host-networking">Proxmox host networking</h3>
     <ul>
       <li>Got the Proxmox host's own networking right first. It couldn't download container templates until I fixed a DNS and gateway misconfiguration on the host.</li>
       <li>Downloaded the Debian 12 LXC template with <code>pveam</code> and planned static IPs on the home LAN for each service.</li>
@@ -164,7 +91,7 @@
   </div>
 
   <div class="milestone">
-    <h3><span>02</span>Tailscale subnet router (Debian LXC)</h3>
+    <h3 id="tailscale-subnet-router-debian-lxc">Tailscale subnet router (Debian LXC)</h3>
     <p>Created a small Debian 12 container (<code>tailct</code>) whose only job is to join the tailnet and route traffic into the LAN. None of the other servers need Tailscale installed.</p>
     <pre><code># Install Tailscale and start the daemon
 curl -fsSL https://tailscale.com/install.sh | sh
@@ -181,7 +108,7 @@ tailscale up --advertise-routes=192.168.1.0/24 --accept-routes=true</code></pre>
   </div>
 
   <div class="milestone">
-    <h3><span>03</span>Rocket.Chat in Docker</h3>
+    <h3 id="rocket-chat-in-docker">Rocket.Chat in Docker</h3>
     <p>Rocket.Chat and MongoDB run as a Docker Compose stack. MongoDB runs as a single-node replica set, which Rocket.Chat needs for real-time updates:</p>
     <pre><code>services:
   mongo:
@@ -207,7 +134,7 @@ tailscale up --advertise-routes=192.168.1.0/24 --accept-routes=true</code></pre>
   </div>
 
   <div class="milestone">
-    <h3><span>04</span>Client access</h3>
+    <h3 id="client-access">Client access</h3>
     <ul>
       <li>A reporter installs Tailscale on their laptop or phone and signs in, and the device is approved into the tailnet.</li>
       <li>They open Rocket.Chat at its private LAN address. The subnet router carries the traffic over WireGuard, no matter where they are.</li>
@@ -216,15 +143,16 @@ tailscale up --advertise-routes=192.168.1.0/24 --accept-routes=true</code></pre>
     <!-- NOTE: Add whether I used Tailscale ACLs to limit devices to only the chat server, and how user accounts were created in Rocket.Chat -->
   </div>
 
-  <h2>Troubleshooting</h2>
+  <!-- What didn't work the first time -->
+  <h2 id="troubleshooting">Troubleshooting</h2>
 
-  <h3><code>tailscale up</code> couldn't reach the daemon</h3>
+  <h3 id="tailscale-up-couldn-t-reach-the"><code>tailscale up</code> couldn't reach the daemon</h3>
   <p>The first <code>tailscale up</code> failed because the <code>tailscaled</code> service wasn't running in the container. <code>systemctl enable --now tailscaled</code> fixed it and made it start on boot.</p>
 
-  <h3>Subnet route not showing after a reset</h3>
+  <h3 id="subnet-route-not-showing-after-a">Subnet route not showing after a reset</h3>
   <p>After re-running <code>tailscale up</code> with <code>--reset</code>, the container dropped off the tailnet and no route appeared in the admin console. <code>--reset</code> clears the login state, so the node had to be re-authorized. Running it with <code>--force-reauth</code> produced a fresh login link and brought the route back.</p>
 
-  <h3>Docker vs. LXC containers</h3>
+  <h3 id="docker-vs-lxc-containers">Docker vs. LXC containers</h3>
   <p>Running Docker inside an LXC container hit two walls in a row:</p>
   <ul>
     <li><strong>Unprivileged container:</strong> MongoDB wouldn't start because Docker's runtime couldn't set the <code>net.ipv4.ip_unprivileged_port_start</code> kernel setting.</li>
@@ -233,7 +161,8 @@ tailscale up --advertise-routes=192.168.1.0/24 --accept-routes=true</code></pre>
   <p>Instead of weakening the container's isolation further to force it, I moved Rocket.Chat to a full VM, where Docker has its own kernel and runs as intended. The subnet router stayed an LXC, since it's lightweight and a good fit for a container.</p>
   <div class="callout"><p>Lesson: use LXC for lightweight network services, and a VM for anything that runs Docker.</p></div>
 
-  <h2>Why Tailscale</h2>
+  <!-- Why this instead of port forwarding or a normal VPN -->
+  <h2 id="why-tailscale">Why Tailscale</h2>
   <ul>
     <li><strong>No exposed services.</strong> Connections are outbound from each device, so the server needs no open inbound ports.</li>
     <li><strong>Works from restrictive networks.</strong> NAT traversal lets reporters connect from hotels and cafes without any network configuration.</li>
@@ -241,7 +170,7 @@ tailscale up --advertise-routes=192.168.1.0/24 --accept-routes=true</code></pre>
     <li><strong>WireGuard under the hood.</strong> A modern, audited, fast encryption protocol.</li>
   </ul>
 
-  <h2>What I'd Improve</h2>
+  <h2 id="what-i-d-improve">What I'd Improve</h2>
   <!-- NOTE: These are suggestions. Keep the ones I agree with, cut the rest -->
   <ul>
     <li><strong>Close the gap on the LAN side.</strong> WireGuard encryption ends at the subnet router, and the final hop to Rocket.Chat is plain HTTP on the local network. Port 3000 is also reachable by any device on that LAN. Next steps: put HTTPS in front of Rocket.Chat, and firewall the VM so port 3000 only accepts traffic from the subnet router. Even better, install Tailscale directly on the Rocket.Chat VM so encryption runs all the way to the server.</li>
@@ -250,19 +179,17 @@ tailscale up --advertise-routes=192.168.1.0/24 --accept-routes=true</code></pre>
     <li><strong>Single sign-on with SAML.</strong> Self-host an identity provider such as Authentik or Keycloak, and connect both Rocket.Chat (SAML) and Tailscale sign-in to it. One account would control network and chat access, with MFA enforced in one place. Disabling a reporter's account would cut off everything at once.</li>
   </ul>
 
-  <h2>Skills Used</h2>
-  <div class="tags">
-    <span class="tag">Rocket.Chat</span><span class="tag">Docker</span><span class="tag">MongoDB</span>
-    <span class="tag">Tailscale</span><span class="tag">WireGuard</span><span class="tag">Subnet Routing</span>
-    <span class="tag">Proxmox VE</span><span class="tag">LXC</span><span class="tag">Linux</span><span class="tag">Zero-trust Access</span><span class="tag">Threat Modeling</span>
-    <span class="tag">Solution Design</span>
-  </div>
-</article>
+  <!-- Everything used in this project -->
+  <h2 id="tools">Tools and skills</h2>
+  <p>Rocket.Chat, Docker, MongoDB, Tailscale, WireGuard, Subnet Routing, Proxmox VE, LXC, Linux, Zero-trust Access, Threat Modeling, Solution Design.</p>
+  </article>
 </div>
 
 <footer>
-  <div class="wrap">Edmonton, AB · Built by hand, hosted on GitHub Pages</div>
+  <!-- Points to the next write-up, update this if I add or remove one -->
+  <div class="wrap"><a href="../index.html#projects">All projects</a><span class="next">Next: <a href="secure-dual-boot-workstation.html">Secure Boot dual-boot workstation</a></span></div>
 </footer>
-
+<!-- Only needed on pages with an animated diagram -->
+<script src="writeup.js"></script>
 </body>
 </html>
